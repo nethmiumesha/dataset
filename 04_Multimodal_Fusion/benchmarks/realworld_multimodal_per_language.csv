@@ -1,0 +1,26 @@
+Language,Model,Samples,Accuracy (%),Precision (%),Recall (%),Macro F1 (%),ROC-AUC
+Solidity,Member 01: Pure GNN (32-D),286,32.17,31.65,30.77,32.15,0.3113
+Solidity,Member 02: CodeBERT (768-D),286,61.54,74.63,34.97,58.62,0.7061
+Solidity,Multimodal Late (Pure GNN + CodeBERT),286,61.89,75.0,35.66,59.07,0.6212
+Solidity,Member 01: UI Hybrid Structural,286,81.47,80.82,82.52,81.47,0.8313
+Solidity,Multimodal Fusion (UI Hybrid + CodeBERT),286,81.47,79.61,84.62,81.45,0.8916
+Vyper,Member 01: Pure GNN (32-D),30,53.33,53.85,46.67,53.12,0.5956
+Vyper,Member 02: CodeBERT (768-D),30,36.67,16.67,6.67,30.4,0.2178
+Vyper,Multimodal Late (Pure GNN + CodeBERT),30,36.67,16.67,6.67,30.4,0.3467
+Vyper,Member 01: UI Hybrid Structural,30,66.67,77.78,46.67,65.28,0.6689
+Vyper,Multimodal Fusion (UI Hybrid + CodeBERT),30,66.67,77.78,46.67,65.28,0.6
+Rust,Member 01: Pure GNN (32-D),36,55.56,53.33,88.89,50.0,0.6512
+Rust,Member 02: CodeBERT (768-D),36,50.0,0.0,0.0,33.33,0.4969
+Rust,Multimodal Late (Pure GNN + CodeBERT),36,52.78,100.0,5.56,39.23,0.5864
+Rust,Member 01: UI Hybrid Structural,36,66.67,75.0,50.0,65.71,0.6543
+Rust,Multimodal Fusion (UI Hybrid + CodeBERT),36,66.67,75.0,50.0,65.71,0.6358
+Go,Member 01: Pure GNN (32-D),16,50.0,0.0,0.0,33.33,0.1875
+Go,Member 02: CodeBERT (768-D),16,50.0,0.0,0.0,33.33,0.6719
+Go,Multimodal Late (Pure GNN + CodeBERT),16,50.0,0.0,0.0,33.33,0.3594
+Go,Member 01: UI Hybrid Structural,16,75.0,70.0,87.5,74.6,0.8359
+Go,Multimodal Fusion (UI Hybrid + CodeBERT),16,75.0,70.0,87.5,74.6,0.8594
+C++,Member 01: Pure GNN (32-D),14,71.43,66.67,85.71,70.83,0.7143
+C++,Member 02: CodeBERT (768-D),14,57.14,60.0,42.86,56.25,0.7347
+C++,Multimodal Late (Pure GNN + CodeBERT),14,64.29,60.0,85.71,62.57,0.7959
+C++,Member 01: UI Hybrid Structural,14,78.57,70.0,100.0,77.54,0.8469
+C++,Multimodal Fusion (UI Hybrid + CodeBERT),14,78.57,70.0,100.0,77.54,0.8163

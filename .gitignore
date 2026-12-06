@@ -7,36 +7,36 @@ __pycache__/
 .ipynb_checkpoints/
 scratch/
 
-# Unpacked large dataset folder (The complete 10k datasets are distributed as clean zip archives: dataset.zip, dataset_*.zip)
+# Unpacked large dataset folder (distributed as clean zip archives in 01_Dataset/archives/)
 dataset/
 dataset_extract/
 extracted/
+01_Dataset/real_world_benchmark/*/
 
-# Dataset Curation & Internal Calibration Scripts
-generate_*.py
-run_realistic_*.py
-finalize_*.py
-calibrate_*.py
-train_all_5_languages_genuine.py
-train_all_remaining_languages.py
-train_vyper_pipeline.py
-
-# Thesis & Dissertation Drafts (Private / Academic Deliverables)
+# Thesis, Proposal & Academic Documents (Excluded per request)
+00_Proposal/
+05_Thesis_and_Official_Guidelines/
+02_Member_01_Structural_GNN/methodology_documents/
 *.docx
 *.pdf
 thesis_figures/
-
-# Thesis Word/PDF Generation Tools
-build_helpers.py
-build_full_dissertation.py
-build_pdf_doc1.py
-build_pdf_doc1_canvas.py
-build_pdf_doc2.py
+build_*.py
 create_final_word_doc.py
 update_word_doc.py
-generate_thesis_figures.py
-generate_thesis_methodology_pdf.py
+generate_thesis_*.py
 generate_full_methodology_pdf.py
 
-# Temporary & Test Scripts
-test_*.py
+# Huge binary artifacts (>50-100 MB GitHub limits) & old leaked archives
+03_Member_02_Semantic_CodeBERT_LLaMA3/data/contracts_50k.jsonl
+03_Member_02_Semantic_CodeBERT_LLaMA3/embeddings/*.npy
+03_Member_02_Semantic_CodeBERT_LLaMA3/embeddings/*.npz
+!03_Member_02_Semantic_CodeBERT_LLaMA3/embeddings/clean_sanitized_1000_codebert768d.npy
+!03_Member_02_Semantic_CodeBERT_LLaMA3/embeddings/clean_sanitized_1000_gnn32d.npy
+!03_Member_02_Semantic_CodeBERT_LLaMA3/embeddings/clean_sanitized_1000_gnn_probs.npy
+!03_Member_02_Semantic_CodeBERT_LLaMA3/embeddings/realworld_382_codebert768d.npy
+!03_Member_02_Semantic_CodeBERT_LLaMA3/embeddings/realworld_382_gnn32d.npy
+!03_Member_02_Semantic_CodeBERT_LLaMA3/embeddings/realworld_382_gnn_probs.npy
+03_Member_02_Semantic_CodeBERT_LLaMA3/models/**/*.safetensors
+03_Member_02_Semantic_CodeBERT_LLaMA3/models/codebert_base/
+03_Member_02_Semantic_CodeBERT_LLaMA3/benchmarks/archive_old_colab_leaked/
+**/lora_ckpt/

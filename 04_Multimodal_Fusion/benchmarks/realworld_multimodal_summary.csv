@@ -1,0 +1,7 @@
+Scope,Model,Samples,Accuracy (%),Precision (%),Recall (%),Macro F1 (%),ROC-AUC
+Real-World (382),Member 01: Pure GNN (32-D),382,38.22,38.22,38.22,38.22,0.3997
+Real-World (382),Member 02: CodeBERT (768-D),382,57.85,69.23,28.27,53.81,0.6244
+Real-World (382),Multimodal Feature Fusion (800-D),382,50.26,50.7,18.85,44.82,0.4343
+Real-World (382),Multimodal Late Fusion (Pure GNN + CodeBERT),382,58.64,69.41,30.89,55.19,0.587
+Real-World (382),Member 01: UI Hybrid Structural Engine,382,78.53,79.14,77.49,78.53,0.7927
+Real-World (382),Multimodal Fusion (UI Hybrid + CodeBERT),382,78.53,78.24,79.06,78.53,0.8291

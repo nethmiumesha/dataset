@@ -1,0 +1,7 @@
+Evaluation,Model,Samples,Accuracy (%),Macro F1 (%),ROC-AUC
+Clean 5-Fold CV (Sanitized),TF-IDF + LogisticRegression,1000,99.7,99.7,1.0
+Clean 5-Fold CV (Sanitized),TF-IDF + MLP,1000,98.6,98.6,0.9997
+Clean 5-Fold CV (Sanitized),CodeBERT (768-D) + MLP,1000,76.4,76.31,0.8415
+Real-World Zero-Shot (382),TF-IDF + LogisticRegression,382,45.03,43.99,0.4524
+Real-World Zero-Shot (382),TF-IDF + MLP,382,47.91,47.6,0.5177
+Real-World Zero-Shot (382),CodeBERT (768-D) + MLP,382,62.3,62.0,0.625

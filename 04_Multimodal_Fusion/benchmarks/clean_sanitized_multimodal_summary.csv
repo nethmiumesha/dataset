@@ -1,0 +1,5 @@
+Scope,Model,Samples,Accuracy (%),Precision (%),Recall (%),Macro F1 (%),ROC-AUC
+ALL (5-Fold Sanitized),Member 01: Structural GNN (32-D),1000,71.8,72.06,71.2,71.8,0.7635
+ALL (5-Fold Sanitized),Member 02: Semantic CodeBERT (768-D),1000,78.6,78.49,78.8,78.6,0.8487
+ALL (5-Fold Sanitized),Multimodal Feature Fusion (800-D),1000,86.6,86.6,86.6,86.6,0.9349
+ALL (5-Fold Sanitized),Multimodal Late Fusion (w=0.45),1000,81.6,79.37,85.4,81.57,0.8803

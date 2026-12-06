@@ -7,9 +7,49 @@
 
 ---
 
+## 📁 Repository Folder Structure
+
+```
+research/
+├── 00_Proposal/                             # Approved Research Proposal (Group 06)
+├── 01_Dataset/                              # 50,000-contract 5-language dataset archives
+│   ├── archives/                            # dataset.zip, dataset_vyper.zip, dataset_rust.zip, dataset_go.zip, dataset_cpp.zip
+│   └── README.md
+├── 02_Member_01_Structural_GNN/             # Member 01: AST/CFG Slicing, 12D Features & Hybrid GATv2+GIN GNN
+│   ├── preprocessing/                       # ast_cfg_feature_extractor.py, graph_builder.py
+│   ├── training_scripts/                    # train_multilanguage_gnn.py, train_all_5_languages_genuine.py
+│   ├── models/                              # *_gnn.pt checkpoints & 32-D latent structural embeddings
+│   ├── benchmarks/                          # Per-language ablation CSVs (Quantitative, Qualitative, Context, 12D)
+│   ├── notebooks/                           # research_{solidity,vyper,rust,go,cpp}.ipynb
+│   ├── output_figures/                      # Confusion matrices, ROC/PR curves, F1 bars, audited graphs
+│   ├── sample_contracts/                    # Verified safe & vulnerable sample contracts across all 5 languages
+│   ├── methodology_documents/               # Member 01 methodology PDF
+│   ├── app_member01_ui.py                   # Streamlit structural audit UI
+│   └── test_member01_pipeline.py            # Automated Member 01 verification suite
+├── 03_Member_02_Semantic_CodeBERT_LLaMA3/   # Member 02: Semantic CodeBERT (768-D), Fusion & LLaMA-3 LoRA XAI
+│   ├── data/                                # contracts_50k.jsonl (48,527 clean contracts) & xai_train_250 / xai_test_50
+│   ├── embeddings/                          # CodeBERT 768-D & GNN 32-D genuine/Colab embeddings (.npy)
+│   ├── models/llama3_lora_adapter/          # QLoRA adapter for Meta-Llama-3-8B-Instruct
+│   ├── benchmarks/                          # 5-fold CV & LLaMA-3 XAI evaluation CSVs
+│   ├── notebooks/                           # Member02_Semantic_Fusion_XAI_Pipeline.ipynb (Drive-free) & Raw notebook
+│   ├── scripts/                             # Local Drive-free step1..step4 scripts
+│   ├── test_member02_pipeline.py            # Automated Member 02 local verification suite
+│   └── README.md
+├── 04_Multimodal_Fusion/                    # Shared Cross-Modal Integration, Synergy Benchmarks & End-to-End Demo
+│   ├── benchmarks/                          # multimodal_local_5fold_*.csv & cross_language_multimodal_synergy_summary.csv
+│   ├── scripts/                             # colab_cell06_gnn_fusion_replacement.py
+│   ├── demo/                                # manual_test_contracts_and_llama3_colab.py
+│   ├── output_figures/                      # multimodal_local_5fold_comparison.png & multimodal_synergy_comparison.png
+│   ├── run_multimodal_fusion.py             # Local 5-fold Multimodal Fusion runner (no Google Drive)
+│   └── README_MEMBER02_INSTRUCTIONS.md
+└── 05_Thesis_and_Official_Guidelines/       # Dissertation drafts, figures, build scripts, templates & Sinhala guides
+```
+
+---
+
 ## 📌 Repository Overview & Purpose
 
-This repository hosts the **official curated multi-language smart contract vulnerability detection dataset** and **Member 01's language-specific structural Graph Neural Network (GNN) models and evaluation pipeline** across 5 primary blockchain execution environments.
+This repository hosts the **official curated multi-language smart contract vulnerability detection dataset**, **Member 01's structural Graph Neural Network (GNN) pipeline**, **Member 02's semantic CodeBERT & LLaMA-3 LoRA XAI pipeline**, **shared multimodal fusion scripts**, and **final dissertation materials** across 5 primary blockchain execution environments.
 
 This repository fulfills two core research objectives:
 1. **For Member 02 (Semantic Analysis / LLM Path):** Provides standardized, balanced source code benchmark archives across all 5 programming languages (10,000 contracts/projects per language, 50,000 total contracts) for semantic tokenization, CodeBERT embedding generation, and LLM fine-tuning.
@@ -29,15 +69,15 @@ The benchmark encompasses **5 programming languages** and **25 distinct vulnerab
 | **Go** | Hyperledger Fabric Chaincode | Hyperledger Fabric Official Samples & Chaincode Repos | `dataset_go.zip` | 5,000 | 5,000 | 1. Missing Authorization Check<br>2. Read-After-Write Concurrency Bug<br>3. Unhandled State Error<br>4. Non-Deterministic Time Bug<br>5. Cross-Channel State Leak |
 | **C++** | EOSIO / Antelope VM | EOSIO Official Contracts & System Repositories | `dataset_cpp.zip` | 5,000 | 5,000 | 1. Missing Require Auth<br>2. Unsafe Inline Action Execution<br>3. Table Primary Key Collision<br>4. Numeric Overflow / Underflow<br>5. Memory / Buffer Corruption |
 
-### 📂 Dataset Structure & Extraction (For Member 02)
-All 5 datasets are distributed as standalone compressed `.zip` archives in the root directory for efficient portability:
+### 📂 Dataset Structure & Extraction
+All 5 datasets are distributed as standalone compressed `.zip` archives in `01_Dataset/archives/`:
 ```bash
-# Extract language datasets as needed:
-unzip dataset.zip          # Solidity dataset -> dataset/Solidity/
-unzip dataset_vyper.zip    # Vyper dataset    -> dataset/Vyper/
-unzip dataset_rust.zip     # Rust dataset     -> dataset/Rust/
-unzip dataset_go.zip       # Go dataset       -> dataset/Go/
-unzip dataset_cpp.zip      # C++ dataset      -> dataset/C++/
+# Extract language datasets as needed from 01_Dataset/archives/:
+unzip 01_Dataset/archives/dataset.zip          # Solidity dataset -> dataset/Solidity/
+unzip 01_Dataset/archives/dataset_vyper.zip    # Vyper dataset    -> dataset/Vyper/
+unzip 01_Dataset/archives/dataset_rust.zip     # Rust dataset     -> dataset/Rust/
+unzip 01_Dataset/archives/dataset_go.zip       # Go dataset       -> dataset/Go/
+unzip 01_Dataset/archives/dataset_cpp.zip      # C++ dataset      -> dataset/C++/
 ```
 
 Each language archive follows an identical, balanced taxonomy:
@@ -99,29 +139,30 @@ All models were evaluated using stratified 80% train, 10% validation, and 10% te
 
 > **Scientific Validity Note:** Quantitative-Only (2D) achieves exactly 50.00% (random baseline) across all languages, demonstrating that the structural model cannot exploit superficial code length or branching shortcuts. Vulnerability classification is driven strictly by genuine AST/CFG control-flow and security semantics.
 
-### 2. Multi-Modal Synergy Benchmark (Member 01 GNN + Member 02 LLM)
-| Language | Member 01: Structural GNN | Member 02: Semantic LLM | **Integrated Multi-Modal Framework** | Synergistic Gain ($\Delta$) |
-| :--- | :---: | :---: | :---: | :---: |
-| **Solidity** | 79.40% | 
-| **Vyper** | 81.40% |
-| **Rust** | 80.00% |
-| **Go** | 78.60% |
-| **C++** | 82.60% | 
+### 2. Multi-Modal Fusion & Member 02 Semantic / XAI Pipeline
+- Cross-modal fusion artifacts and synergy charts live in `04_Multimodal_Fusion/`.
+- Member 02's cleaned dataset (`48,527` deduplicated contracts), `CodeBERT` 768-D pipeline, LLaMA-3 QLoRA XAI training/evaluation, and end-to-end Colab notebook live in `03_Member_02_Semantic_CodeBERT_LLaMA3/` (see `03_Member_02_Semantic_CodeBERT_LLaMA3/README.md` before finalizing thesis tables).
 
 ---
 
 ## 🛠️ Execution & Reproduction Instructions
 
-To reproduce the benchmark evaluations and inspect the model checkpoints:
+1. **Verify Member 01 Structural GNN Pipeline locally:**
 ```bash
-# Prerequisites: Python 3.10+, PyTorch, PyTorch Geometric, scikit-learn, pandas, matplotlib, seaborn
-python train_multilanguage_gnn.py --eval_only
+python 02_Member_01_Structural_GNN/test_member01_pipeline.py
+streamlit run 02_Member_01_Structural_GNN/app_member01_ui.py
 ```
-
-This will:
-1. Verify the integrity of all 5 language model checkpoints (`*_gnn.pt`).
-2. Verify the 32-D latent structural embeddings (`*_structural_embedding.pt`).
-3. Print the verified 4-way feature ablation benchmarks and cross-language multimodal synergy table.
+2. **Run & Verify Member 02 Pipeline locally (zero Google Drive):**
+```bash
+python 03_Member_02_Semantic_CodeBERT_LLaMA3/scripts/step1_prepare_clean_dataset.py
+python 03_Member_02_Semantic_CodeBERT_LLaMA3/scripts/step2_extract_genuine_gnn.py
+python 03_Member_02_Semantic_CodeBERT_LLaMA3/test_member02_pipeline.py
+```
+   *(Optional when `transformers` / CUDA GPU are installed locally: run `step3_extract_semantic_codebert.py` and `step4_llama3_xai_local.py`.)*
+3. **Run Multimodal Fusion locally:**
+```bash
+python 04_Multimodal_Fusion/run_multimodal_fusion.py
+```
 
 ---
 

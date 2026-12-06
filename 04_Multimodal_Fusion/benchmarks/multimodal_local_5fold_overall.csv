@@ -1,0 +1,6 @@
+scope,model,samples,accuracy,precision,recall,f1,roc_auc
+ALL,Structural_GNN_32D_Genuine,48527,0.9773,0.9853,0.9692,0.9772,0.9966
+ALL,Semantic_CodeBERT_768D,48527,0.999,0.9989,0.9991,0.999,1.0
+ALL,Balanced_Projection_64D,48527,0.9997,0.9997,0.9997,0.9997,1.0
+ALL,Feature_Fusion_800D,48527,0.9997,0.9999,0.9996,0.9997,1.0
+ALL,Late_Decision_Fusion_w0.52,48527,0.9999,1.0,0.9999,0.9999,1.0

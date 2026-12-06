@@ -1,0 +1,21 @@
+Language,Train_Samples,Test_Samples,Model,Accuracy (%),Macro F1 (%),ROC-AUC
+Solidity,8000,14,Logistic Regression,50.0,42.69,0.1939
+Solidity,8000,14,GCN,57.14,53.33,0.7143
+Solidity,8000,14,Hybrid (GATv2 + GIN),64.29,62.57,0.7551
+Solidity,48527,14,Member 01 UI Hybrid,71.43,70.83,0.7245
+Vyper,8000,14,Logistic Regression,57.14,56.25,0.449
+Vyper,8000,14,GCN,42.86,41.67,0.2653
+Vyper,8000,14,Hybrid (GATv2 + GIN),42.86,41.67,0.3265
+Vyper,48527,14,Member 01 UI Hybrid,71.43,70.83,0.6837
+Rust,8000,14,Logistic Regression,42.86,30.0,0.5714
+Rust,8000,14,GCN,64.29,64.1,0.6939
+Rust,8000,14,Hybrid (GATv2 + GIN),57.14,53.33,0.5918
+Rust,48527,14,Member 01 UI Hybrid,64.29,62.57,0.6531
+Go,8000,14,Logistic Regression,42.86,30.0,0.5102
+Go,8000,14,GCN,50.0,33.33,0.2653
+Go,8000,14,Hybrid (GATv2 + GIN),50.0,33.33,0.3061
+Go,48527,14,Member 01 UI Hybrid,78.57,78.46,0.8367
+C++,8000,14,Logistic Regression,64.29,64.1,0.6837
+C++,8000,14,GCN,71.43,68.89,0.7143
+C++,8000,14,Hybrid (GATv2 + GIN),71.43,68.89,0.7755
+C++,48527,14,Member 01 UI Hybrid,78.57,77.54,0.8469

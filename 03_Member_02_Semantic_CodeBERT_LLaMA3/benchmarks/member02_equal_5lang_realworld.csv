@@ -1,0 +1,16 @@
+Language,Model,Samples,Accuracy (%),Macro F1 (%),ROC-AUC
+Solidity,TF-IDF + LogisticRegression,14,50.0,47.59,0.5714
+Solidity,TF-IDF + MLP,14,50.0,47.59,0.6735
+Solidity,CodeBERT (768-D) + MLP,14,71.43,70.83,0.7143
+Vyper,TF-IDF + LogisticRegression,14,35.71,35.38,0.2653
+Vyper,TF-IDF + MLP,14,42.86,41.67,0.2653
+Vyper,CodeBERT (768-D) + MLP,14,28.57,27.08,0.1837
+Rust,TF-IDF + LogisticRegression,14,57.14,53.33,0.6327
+Rust,TF-IDF + MLP,14,50.0,42.69,0.5102
+Rust,CodeBERT (768-D) + MLP,14,50.0,33.33,0.6531
+Go,TF-IDF + LogisticRegression,14,50.0,33.33,0.3673
+Go,TF-IDF + MLP,14,50.0,33.33,0.3469
+Go,CodeBERT (768-D) + MLP,14,42.86,30.0,0.6327
+C++,TF-IDF + LogisticRegression,14,78.57,77.54,0.7143
+C++,TF-IDF + MLP,14,78.57,77.54,0.7551
+C++,CodeBERT (768-D) + MLP,14,71.43,68.89,0.7143
