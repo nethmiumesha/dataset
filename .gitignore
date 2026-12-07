@@ -3,6 +3,7 @@ __pycache__/
 *.pyc
 *.bak
 *.tmp
+~$*
 .venv/
 .ipynb_checkpoints/
 scratch/
@@ -12,19 +13,6 @@ dataset/
 dataset_extract/
 extracted/
 01_Dataset/real_world_benchmark/*/
-
-# Thesis, Proposal & Academic Documents (Excluded per request)
-00_Proposal/
-05_Thesis_and_Official_Guidelines/
-02_Member_01_Structural_GNN/methodology_documents/
-*.docx
-*.pdf
-thesis_figures/
-build_*.py
-create_final_word_doc.py
-update_word_doc.py
-generate_thesis_*.py
-generate_full_methodology_pdf.py
 
 # Huge binary artifacts (>50-100 MB GitHub limits) & old leaked archives
 03_Member_02_Semantic_CodeBERT_LLaMA3/data/contracts_50k.jsonl
