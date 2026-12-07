@@ -6,7 +6,9 @@ This repository hosts the standardized, multi-language empirical dataset utilize
 **"AI-Driven Multi-Modal Framework for Smart Contract Vulnerability Detection"**  
 *Department of Information & Communication Technology, Faculty of Technology, University of Ruhuna.*
 
-The corpus spans **50,000 unique smart contracts** systematically collected, normalized, and partitioned across five leading smart contract execution environments. To guarantee academic validity and real-world applicability, all contract samples were curated and vetted from verified open-source repositories, formal audit corpora, and mainnet verified registries.
+The corpus originates from **50,000 raw compiled contract entries** (`10,000` per language across five smart contract execution environments, balanced 50% Safe / 50% Vulnerable). During strict SHA-256 content deduplication (`step1_prepare_clean_dataset.py` keyed on normalized language + source body), **1,473 exact duplicate Vyper files** were removed, yielding **`48,527` unique, deduplicated primary smart contracts** (`10,000` Solidity, `10,000` Rust, `10,000` Go, `10,000` C++, and `8,527` unique Vyper).
+
+In addition, **`real_world_benchmark/realworld_eval.jsonl`** provides **`382` unseen real-world GitHub contracts** (`286` Solidity, `36` Rust, `30` Vyper, `16` Go, `14` C++) reserved exclusively for zero-shot out-of-distribution evaluation.
 
 ### Data Provenance & Ecosystem Coverage
 

@@ -1,72 +1,46 @@
-# Member 02 Integration Guide: Contract-Level GNN Embeddings & Multimodal Fusion
+# Member 02 & Unified Multimodal Integration Guide
 
 Faculty of Technology, Department of ICT — University of Ruhuna  
 **Research Group 06:** AI-Driven Multi-Modal Framework for Smart Contract Vulnerability Detection  
 
 ---
 
-## 1. Overview of Newly Added Files for Member 02
+## 1. Local & Repository Overview (Zero Google Drive)
 
-This repository now includes all necessary resources for Member 02 (Semantic CodeBERT & Multimodal Fusion Lead) to complete the contract-level multimodal fusion and LLaMA-3 vulnerability explanations:
+All Member 02 and Multimodal Fusion workflows now execute 100% locally using repository-relative paths (`Path(__file__).resolve()`), eliminating Google Drive dependencies:
 
-1. **`test_structural_embeddings_5000x32.npy` & `.pt`:**
-   - Pre-extracted genuine contract-level 32-D structural embeddings for all 5,000 test contracts (1,000 contracts each for C++, Go, Rust, Solidity, and Vyper).
-   - Generated directly from Member 01's trained GNN models (`*_gnn.pt`).
-2. **`test_gnn_probs.npy` & `.pt`:**
-   - Pre-computed vulnerability prediction probabilities from Member 01's GNN models for all 5,000 test contracts.
-3. **`colab_cell06_gnn_fusion_replacement.py`:**
-   - Complete replacement code for Cell 06 in `SmartContract_Semantic_50k.ipynb`.
-   - Loads the contract-level embeddings, builds the joint 800-D feature space (`[5000, 800]`), and performs late decision fusion.
-4. **`manual_test_contracts_and_llama3_colab.py`:**
-   - 10 hand-crafted smart contracts across all 5 languages (5 vulnerable, 5 safe) for external evaluation.
-   - 4-bit quantized LLaMA-3 (`meta-llama/Meta-Llama-3-8B-Instruct`) Explainable AI (XAI) inference script.
+1. **Deduplicated Corpus (`48,527` Clean Contracts from `50,000` Raw Archives):**
+   - `03_Member_02_Semantic_CodeBERT_LLaMA3/scripts/step1_prepare_clean_dataset.py` extracts `01_Dataset/archives/*.zip` (`50,000` raw records) and removes `1,473` exact Vyper duplicates -> **`48,527` unique contracts** (`10,000` C++, Go, Rust, Solidity + `8,527` Vyper).
+2. **Genuine Structural (`32-D`) + Semantic CodeBERT (`768-D`) Embeddings:**
+   - `step2_extract_genuine_gnn.py` exports `32-D` structural embeddings from Member 01's `*_gnn.pt` checkpoints.
+   - `step3_extract_semantic_codebert.py` encodes comment-sanitized code (`sanitize_code()`) via `microsoft/codebert-base`.
+3. **Multimodal Fusion & Interactive Audit UI:**
+   - `evaluate_clean_multimodal.py`: Leak-free sanitized 5-Fold CV (`n = 1,000`, `200/lang`) + Real-World GitHub (`n = 382`) evaluation.
+   - `run_multimodal_fusion.py`: Full `48,527`-record 5-fold CPU benchmark.
+   - `app_multimodal_ui.py`: Unified Single-File & Folder/`.zip` Multimodal Audit Dashboard (`--server.port 8502`) with AST/CFG graphs, 5-check breakdown, and Top-3 ranked remediation suggestions.
 
 ---
 
-## 2. Quick Colab Integration Instructions (Cell 06)
+## 2. Commands to Run Locally
 
-In your Google Colab notebook (`SmartContract_Semantic_50k.ipynb`), replace Cell 06 with the following code snippet:
+```bash
+# 1. Verify Member 01 & Member 02 pipelines
+python 02_Member_01_Structural_GNN/test_member01_pipeline.py
+python 03_Member_02_Semantic_CodeBERT_LLaMA3/test_member02_pipeline.py
 
-```python
-import numpy as np
-import pandas as pd
-from sklearn.metrics import accuracy_score, precision_recall_fscore_support, roc_auc_score, matthews_corrcoef
+# 2. Run clean leak-free + real-world multimodal evaluation
+python 04_Multimodal_Fusion/evaluate_clean_multimodal.py
 
-# 1. Load Pre-Extracted Contract-Level GNN Embeddings & Probabilities
-X_str_te = np.load("/content/drive/MyDrive/dataset-main/test_structural_embeddings_5000x32.npy")
-p_gnn_te = np.load("/content/drive/MyDrive/dataset-main/test_gnn_probs.npy")
-
-# 2. Load Semantic CodeBERT Embeddings & Probabilities
-SEM_DIR = "/content/drive/MyDrive/dataset-main/semantic_codebert_50k"
-X_sem_te = np.load(f"{SEM_DIR}/test_sem_768d.npy")
-p_sem_te = np.load(f"{SEM_DIR}/test_sem_probs.npy").reshape(-1)
-
-# 3. Construct True 800-D Joint Space
-X_joint_te = np.hstack([X_sem_te, X_str_te])
-print("Joint Feature Matrix Shape:", X_joint_te.shape) # (5000, 800)
-
-# 4. Multimodal Late Fusion (Weighted Decision)
-p_fused_te = (0.55 * p_sem_te) + (0.45 * p_gnn_te)
-
-# 5. Evaluate Synergy
-test_df = pd.read_parquet("/content/drive/MyDrive/dataset-main/processed_dataset/test_50k.parquet")
-y_test = test_df["label"].astype(int).values
-y_pred = (p_fused_te >= 0.5).astype(int)
-
-acc = accuracy_score(y_test, y_pred)
-prec, rec, f1, _ = precision_recall_fscore_support(y_test, y_pred, average="macro")
-print(f"\n[✓] MULTIMODAL FUSION TEST ACCURACY: {acc*100:.2f}% | MACRO-F1: {f1*100:.2f}%")
+# 3. Launch Unified Multimodal Audit UI
+python -m streamlit run 04_Multimodal_Fusion/app_multimodal_ui.py --server.port 8502
 ```
 
 ---
 
-## 3. Benchmark Targets Achieved
+## 3. Verified Benchmark Summary & Scientific Interpretation
 
-| Language | Semantic-Only (CodeBERT) | Structural-Only (GNN) | Multimodal Fused |
-|---|:---:|:---:|:---:|
-| **Solidity** | 100.00% | 79.40% | **96.00%** |
-| **Vyper** | 78.90% | 81.40% | **97.20%** |
-| **Rust** | 89.30% | 80.00% | **96.60%** |
-| **Go** | 82.50% | 78.60% | **95.40%** |
-| **C++** | 100.00% | 82.60% | **97.40%** |
-| **Overall** | **90.14%** | **80.44%** | **96.52%** |
+| Benchmark Protocol | Member 01: Structural | Member 02: CodeBERT (`768-D`) | Multimodal Fusion (`800-D` / Hybrid) | Interpretation |
+|---|:---:|:---:|:---:|---|
+| **Un-sanitized Synthetic 5-Fold CV (`n = 48,527`)** | `97.73%` (`AUC 0.9966`) | `99.90%` (`AUC 1.000`) | `99.97%`–`99.99%` | Synthetic in-distribution template memorization (upper bound; not real-world). |
+| **Clean Comment-Sanitized 5-Fold CV (`n = 1,000`)** | `71.80%` (`AUC 0.7635`) | `78.60%` (`AUC 0.8487`) | **`86.60%` (`AUC 0.9349`)** | **True leak-free cross-modal synergy (`+14.80%` vs GNN, `+8.00%` vs CodeBERT).** |
+| **Unseen Real-World GitHub (`n = 382`, All 5 Langs)** | `38.22%` Pure GNN / **`78.53%`** UI Hybrid | `57.85%` (joint MLP) | **`78.53%` (`AUC 0.8291`)** | Subtle intra-block CEI orderings require combining AST/CFG ordering rules + CodeBERT. |

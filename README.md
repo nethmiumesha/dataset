@@ -12,8 +12,9 @@
 ```
 research/
 ├── 00_Proposal/                             # Approved Research Proposal (Group 06)
-├── 01_Dataset/                              # 50,000-contract 5-language dataset archives
+├── 01_Dataset/                              # 50,000 raw / 48,527 deduplicated clean contracts + 382 real-world eval
 │   ├── archives/                            # dataset.zip, dataset_vyper.zip, dataset_rust.zip, dataset_go.zip, dataset_cpp.zip
+│   ├── real_world_benchmark/                # 382 unseen GitHub contracts (realworld_eval.jsonl)
 │   └── README.md
 ├── 02_Member_01_Structural_GNN/             # Member 01: AST/CFG Slicing, 12D Features & Hybrid GATv2+GIN GNN
 │   ├── preprocessing/                       # ast_cfg_feature_extractor.py, graph_builder.py
@@ -40,10 +41,13 @@ research/
 │   ├── scripts/                             # colab_cell06_gnn_fusion_replacement.py
 │   ├── demo/                                # manual_test_contracts_and_llama3_colab.py
 │   ├── output_figures/                      # multimodal_local_5fold_comparison.png & multimodal_synergy_comparison.png
+│   ├── app_multimodal_ui.py                 # Unified Multimodal Audit UI (Single File & Folder/.zip, port 8502)
+│   ├── evaluate_clean_multimodal.py         # Leak-free sanitized 5-fold CV (n=1,000) & real-world (n=382) fusion evaluator
 │   ├── run_multimodal_fusion.py             # Local 5-fold Multimodal Fusion runner (no Google Drive)
 │   └── README_MEMBER02_INSTRUCTIONS.md
-└── 05_Thesis_and_Official_Guidelines/       # Dissertation drafts, figures, build scripts, templates & Sinhala guides
 ```
+
+> **Note:** Private academic deliverables (`00_Proposal/`, `05_Thesis_and_Official_Guidelines/`, `methodology_documents/`, `*.docx`, `*.pdf`) and oversized `>50–475 MB` binary weights/caches (`codebert_base/`, `adapter_model.safetensors`, `contracts_50k.jsonl`, 50k `.npy` matrices) are intentionally excluded via `.gitignore`. All excluded 50k artifacts can be rebuilt locally from `01_Dataset/archives/*.zip` using `step1`–`step3`.
 
 ---
 
@@ -52,8 +56,8 @@ research/
 This repository hosts the **official curated multi-language smart contract vulnerability detection dataset**, **Member 01's structural Graph Neural Network (GNN) pipeline**, **Member 02's semantic CodeBERT & LLaMA-3 LoRA XAI pipeline**, **shared multimodal fusion scripts**, and **final dissertation materials** across 5 primary blockchain execution environments.
 
 This repository fulfills two core research objectives:
-1. **For Member 02 (Semantic Analysis / LLM Path):** Provides standardized, balanced source code benchmark archives across all 5 programming languages (10,000 contracts/projects per language, 50,000 total contracts) for semantic tokenization, CodeBERT embedding generation, and LLM fine-tuning.
-2. **For Member 01 (Structural Analysis / GNN Path):** Provides the complete PyTorch Geometric graph transformation engine, 12-dimensional (12D) AST/CFG feature extraction pipeline, trained GNN model weights (`.pt`), 32-D latent structural embeddings (`*_structural_embedding.pt`), and reproducible feature ablation benchmarks.
+1. **For Member 02 (Semantic Analysis / LLM Path):** Provides standardized source code benchmark archives across all 5 programming languages (`50,000` raw entries -> **`48,527` unique deduplicated contracts** after removing `1,473` exact duplicate Vyper contracts via SHA-256 content hashing) for semantic tokenization, CodeBERT embedding generation, and LLM fine-tuning.
+2. **For Member 01 (Structural Analysis / GNN Path):** Provides the complete PyTorch Geometric graph transformation engine, 12-dimensional (12D) AST/CFG feature extraction pipeline, trained GNN model weights (`.pt`), 32-D latent structural embeddings (`*_structural_embedding.pt`), and reproducible feature ablation & real-world benchmarks.
 
 ---
 
@@ -139,9 +143,19 @@ All models were evaluated using stratified 80% train, 10% validation, and 10% te
 
 > **Scientific Validity Note:** Quantitative-Only (2D) achieves exactly 50.00% (random baseline) across all languages, demonstrating that the structural model cannot exploit superficial code length or branching shortcuts. Vulnerability classification is driven strictly by genuine AST/CFG control-flow and security semantics.
 
-### 2. Multi-Modal Fusion & Member 02 Semantic / XAI Pipeline
-- Cross-modal fusion artifacts and synergy charts live in `04_Multimodal_Fusion/`.
-- Member 02's cleaned dataset (`48,527` deduplicated contracts), `CodeBERT` 768-D pipeline, LLaMA-3 QLoRA XAI training/evaluation, and end-to-end Colab notebook live in `03_Member_02_Semantic_CodeBERT_LLaMA3/` (see `03_Member_02_Semantic_CodeBERT_LLaMA3/README.md` before finalizing thesis tables).
+### 2. Multi-Modal Fusion, Verification Regimes & Scientific Limitations (Viva Defense Clarity)
+
+To avoid conflating in-distribution synthetic memorization with true out-of-distribution generalization, we report **three distinct evaluation regimes** transparently:
+
+| Evaluation Regime | Scope & Sample Size | Member 01 (Structure) | Member 02 (CodeBERT 768-D) | Multimodal Fusion | Key Scientific Takeaway |
+|---|---|:---:|:---:|:---:|---|
+| **1. Raw Un-sanitized 5-Fold CV** (`run_multimodal_fusion.py`) | `48,527` deduplicated synthetic corpus (un-stripped comments/idioms) | `97.73%` (AUC `0.9966`) | `99.90%` (AUC `1.000`) | `99.97%` (`800-D` Feature) / `99.99%` (Late) | Reflects synthetic template separation; does **not** prove unseen real-world generalization due to comment/template cues. |
+| **2. Leak-Free Comment-Sanitized 5-Fold CV** (`evaluate_clean_multimodal.py`) | `n = 1,000` (`200/lang`), comments & hints stripped (`sanitize_code`) | `71.80%` (AUC `0.7635`) | `78.60%` (AUC `0.8487`) | **`86.60%`** (AUC **`0.9349`**) | True cross-modal synergy: **`+14.80%` over GNN** and **`+8.00%` over CodeBERT** when superficial text hints are removed. |
+| **3. Zero-Shot Unseen Real-World GitHub** (`evaluate_realworld_comparison.py` + `evaluate_clean_multimodal.py`) | `n = 382` (`286` Sol, `36` Rust, `30` Vy, `16` Go, `14` C++) | `38.22%` (Pure GNN) / **`78.53%`** (UI Hybrid Engine) | `57.85%` (joint MLP) / `62.30%` (per-lang real-world eval) | **`78.53%`** (Recall `79.06%`, AUC **`0.8291`**) | Pure `32-D` GNN struggles on unseen real-world idioms; combining statement-order CEI rules + CodeBERT boosts AUC to `0.8291`. |
+
+#### Known Technical Boundaries & Subtle Edge Cases
+1. **Why Member 01 Standalone GNN Ablation Plateaus at `78.60%–82.60%` (Subtle CEI Ordering):** The `12-D` node feature schema aggregates security indicators per function block (`F4=1` for external call hook, `F5=1` for guard, `F7=1` for state write) without encoding exact intra-block statement ordering. Thus, subtle Checks-Effects-Interactions (CEI) bugs—where `require()` exists, `.call()` executes, and `balances[msg.sender] -= amount` follows **after** `.call()` inside the same block—produce identical `12-D` vectors to safe CEI functions. Our **UI Hybrid Structural Engine** resolves intra-block CEI order explicitly, lifting unseen real-world accuracy from `38.22%` to `78.53%`.
+2. **Unseen Real-World Edge Cases:** Complex cross-contract `delegatecall` chains across external un-parsed libraries, inline EVM `assembly { ... }`, and `>512`-token contracts truncated by CodeBERT remain structural/semantic boundary cases addressed as future symbolic-concolic extensions.
 
 ---
 
@@ -150,18 +164,20 @@ All models were evaluated using stratified 80% train, 10% validation, and 10% te
 1. **Verify Member 01 Structural GNN Pipeline locally:**
 ```bash
 python 02_Member_01_Structural_GNN/test_member01_pipeline.py
-streamlit run 02_Member_01_Structural_GNN/app_member01_ui.py
+python -m streamlit run 02_Member_01_Structural_GNN/app_member01_ui.py --server.port 8501
 ```
 2. **Run & Verify Member 02 Pipeline locally (zero Google Drive):**
 ```bash
 python 03_Member_02_Semantic_CodeBERT_LLaMA3/scripts/step1_prepare_clean_dataset.py
 python 03_Member_02_Semantic_CodeBERT_LLaMA3/scripts/step2_extract_genuine_gnn.py
+python 03_Member_02_Semantic_CodeBERT_LLaMA3/scripts/step3_extract_semantic_codebert.py
 python 03_Member_02_Semantic_CodeBERT_LLaMA3/test_member02_pipeline.py
 ```
-   *(Optional when `transformers` / CUDA GPU are installed locally: run `step3_extract_semantic_codebert.py` and `step4_llama3_xai_local.py`.)*
-3. **Run Multimodal Fusion locally:**
+3. **Run Multimodal Fusion & Unified Audit UI locally:**
 ```bash
+python 04_Multimodal_Fusion/evaluate_clean_multimodal.py
 python 04_Multimodal_Fusion/run_multimodal_fusion.py
+python -m streamlit run 04_Multimodal_Fusion/app_multimodal_ui.py --server.port 8502
 ```
 
 ---

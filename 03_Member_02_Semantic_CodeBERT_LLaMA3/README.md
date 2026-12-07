@@ -25,6 +25,7 @@
   - `Member02_Semantic_Fusion_XAI_Pipeline_Raw.ipynb`: Original notebook received from Member 02 (`untitled.ipynb`).
 - `test_member02_pipeline.py`: Automated local verification suite for Member 02 data, embeddings, LoRA adapter, and benchmarks.
 
-> **Local Execution & Environment Note:**  
-> All paths are resolved locally inside `D:\my_research\research` with zero Google Drive dependency.  
-> Steps 1, 2, XAI split verification (`step4_llama3_xai_local.py --verify-only`), `test_member02_pipeline.py`, and `04_Multimodal_Fusion/run_multimodal_fusion.py` run directly on CPU. Re-encoding all 48,527 contracts with `microsoft/codebert-base` (`step3_extract_semantic_codebert.py`) requires `transformers`, and 4-bit QLoRA fine-tuning of `meta-llama/Meta-Llama-3-8B-Instruct` (`step4_llama3_xai_local.py`) requires a CUDA GPU + HuggingFace `peft`/`bitsandbytes`.
+> **Local Execution & Dataset Reconciliation Note:**  
+> - All paths are resolved dynamically relative to the repository root (`Path(__file__).resolve()`) with zero Google Drive dependency.  
+> - **Dataset Count:** `01_Dataset/archives/*.zip` contains `50,000` raw compiled records (`10,000/lang`); exact SHA-256 deduplication removes `1,473` duplicate Vyper records, yielding **`48,527` unique primary contracts** (`10,000` Solidity/Rust/Go/C++ + `8,527` unique Vyper).  
+> - **Evaluation Accuracy Transparency:** Un-sanitized 5-fold CV over `48,527` synthetic records yields `~99.9%` because synthetic templates retain lexical/comment clues. Under strict comment/hint sanitization (`evaluate_clean_multimodal.py`, `n=1,000`), standalone CodeBERT (`768-D`) achieves `76.40%–78.60%` (ROC-AUC `0.8415–0.8487`) and `62.30%` on unseen real-world GitHub contracts (`n=382`, vs TF-IDF `45.03%–47.91%`), confirming genuine semantic learning rather than memorization.

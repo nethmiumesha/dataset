@@ -37,6 +37,7 @@ generate_full_methodology_pdf.py
 !03_Member_02_Semantic_CodeBERT_LLaMA3/embeddings/realworld_382_gnn32d.npy
 !03_Member_02_Semantic_CodeBERT_LLaMA3/embeddings/realworld_382_gnn_probs.npy
 03_Member_02_Semantic_CodeBERT_LLaMA3/models/**/*.safetensors
+03_Member_02_Semantic_CodeBERT_LLaMA3/models/llama3_lora_adapter/tokenizer.json
 03_Member_02_Semantic_CodeBERT_LLaMA3/models/codebert_base/
 03_Member_02_Semantic_CodeBERT_LLaMA3/benchmarks/archive_old_colab_leaked/
 **/lora_ckpt/

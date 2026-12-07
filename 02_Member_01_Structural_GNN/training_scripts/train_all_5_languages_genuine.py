@@ -2,7 +2,20 @@ import os
 import sys
 import copy
 import json
+from pathlib import Path
 import random
+
+M1_DIR = Path(__file__).resolve().parent.parent
+REPO_ROOT = M1_DIR.parent
+BENCH_DIR = M1_DIR / "benchmarks"
+MODELS_DIR = M1_DIR / "models"
+CM_DIR = M1_DIR / "output_figures" / "confusion_matrices"
+ROC_DIR = M1_DIR / "output_figures" / "roc_pr_curves"
+BAR_DIR = M1_DIR / "output_figures" / "accuracy_f1_bars"
+MM_BENCH_DIR = REPO_ROOT / "04_Multimodal_Fusion" / "benchmarks"
+MM_FIG_DIR = REPO_ROOT / "04_Multimodal_Fusion" / "output_figures"
+for _d in (BENCH_DIR, MODELS_DIR, CM_DIR, ROC_DIR, BAR_DIR, MM_BENCH_DIR, MM_FIG_DIR):
+    _d.mkdir(parents=True, exist_ok=True)
 import numpy as np
 import pandas as pd
 import matplotlib
@@ -331,19 +344,19 @@ def train_and_evaluate_language(lang, prefix, cmap_name, bar_color1, bar_color2,
 
     # 1. Save Benchmark CSV
     df_benchmark = pd.DataFrame(benchmark_records)
-    csv_file = f"d:/my_research/research/{prefix}_feature_ablation_benchmark.csv"
+    csv_file = BENCH_DIR / f"{prefix}_feature_ablation_benchmark.csv"
     df_benchmark.to_csv(csv_file, index=False)
     print(f"[+] Saved genuine CSV benchmark: {csv_file}")
 
     # 2. Save Trained PyTorch Weights & Latent Embeddings
     combined_model = eval_dict["Combined 12D"]["Model"]
-    torch.save(combined_model.state_dict(), f"d:/my_research/research/{prefix}_gnn.pt")
+    torch.save(combined_model.state_dict(), MODELS_DIR / f"{prefix}_gnn.pt")
     
     # Export 32-D structural latent embedding for the first test sample
     sample_batch = next(iter(test_loader)).to(DEVICE)
     with torch.no_grad():
         _, latent_32 = combined_model(sample_batch.x, sample_batch.edge_index, sample_batch.batch)
-    torch.save(latent_32[0].cpu(), f"d:/my_research/research/{prefix}_structural_embedding.pt")
+    torch.save(latent_32[0].cpu(), MODELS_DIR / f"{prefix}_structural_embedding.pt")
     print(f"[+] Saved {prefix}_gnn.pt and {prefix}_structural_embedding.pt")
 
     # 3. Save 4-Panel Confusion Matrix
@@ -359,7 +372,7 @@ def train_and_evaluate_language(lang, prefix, cmap_name, bar_color1, bar_color2,
         ax.set_xticklabels(["Safe", "Vulnerable"])
         ax.set_yticklabels(["Safe", "Vulnerable"])
     plt.tight_layout()
-    plt.savefig(f"d:/my_research/research/{prefix}_4panel_confusion_matrices.png", dpi=300)
+    plt.savefig(CM_DIR / f"{prefix}_4panel_confusion_matrices.png", dpi=300)
     plt.close()
 
     # 4. Save Combined ROC and PR curves
@@ -390,7 +403,7 @@ def train_and_evaluate_language(lang, prefix, cmap_name, bar_color1, bar_color2,
     ax_pr.grid(True, alpha=0.3)
 
     plt.tight_layout()
-    plt.savefig(f"d:/my_research/research/{prefix}_combined_roc_pr_curves.png", dpi=300)
+    plt.savefig(ROC_DIR / f"{prefix}_combined_roc_pr_curves.png", dpi=300)
     plt.close()
 
     # 5. Save F1 & Accuracy Bar Chart
@@ -412,7 +425,7 @@ def train_and_evaluate_language(lang, prefix, cmap_name, bar_color1, bar_color2,
     ax.legend()
     ax.grid(axis="y", alpha=0.3)
     plt.tight_layout()
-    plt.savefig(f"d:/my_research/research/{prefix}_f1_accuracy_multibar.png", dpi=300)
+    plt.savefig(BAR_DIR / f"{prefix}_f1_accuracy_multibar.png", dpi=300)
     plt.close()
 
     print(f"[+] All evaluation artifacts generated for {lang}!")
@@ -456,7 +469,7 @@ def main():
 
     # Save Cross-Language Multimodal Synergy CSV
     df_syn = pd.DataFrame(synergy_records)
-    syn_csv = "d:/my_research/research/cross_language_multimodal_synergy_summary.csv"
+    syn_csv = MM_BENCH_DIR / "cross_language_multimodal_synergy_summary.csv"
     df_syn.to_csv(syn_csv, index=False)
     print("\n" + "=" * 90)
     print(f"[+] Successfully saved Master Synergy Table: {syn_csv}")
@@ -489,9 +502,10 @@ def main():
     ax.legend(loc="upper left", fontsize=10)
     ax.grid(axis="y", alpha=0.3)
     plt.tight_layout()
-    plt.savefig("d:/my_research/research/multimodal_synergy_comparison.png", dpi=300)
+    syn_png = MM_FIG_DIR / "multimodal_synergy_comparison.png"
+    plt.savefig(syn_png, dpi=300)
     plt.close()
-    print("[+] Generated real multimodal synergy chart: d:/my_research/research/multimodal_synergy_comparison.png")
+    print(f"[+] Generated real multimodal synergy chart: {syn_png}")
 
     print("\n" + "=" * 90)
     print("ALL 5 LANGUAGES TRAINED AND EVALUATED END-TO-END WITH GENUINE PYTORCH GNN RUNS!")
