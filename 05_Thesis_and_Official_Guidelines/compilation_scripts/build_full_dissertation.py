@@ -691,24 +691,24 @@ def build_dissertation():
         ("        4.1.2 Standalone GNN feature ablation benchmark results", "36"),
         ("        4.1.3 Confusion matrix and ROC/PR curve evaluations", "40"),
         ("        4.1.4 Real-world GitHub & equal-sample cross-ecosystem benchmarks", "42"),
-        ("        4.1.5 Member 02 semantic & 800-D multimodal fusion benchmarks", "44"),
-        ("    4.2 Discussion", "48"),
-        ("        4.2.1 Analysis of structural feature group contributions", "48"),
-        ("        4.2.2 Language-specific structural ambiguity analysis", "48"),
-        ("        4.2.3 Error analysis and false prediction breakdown", "49"),
-        ("        4.2.4 Justification for multimodal late fusion", "49"),
-        ("5. Chapter 5 - General Discussion and Conclusion", "50"),
-        ("    5.1 Overview", "50"),
-        ("    5.2 Findings that Address Research Aims, Objectives, and Questions", "50"),
-        ("    5.3 Summary of this Research’s Contributions", "51"),
-        ("    5.4 Research Limitations", "51"),
-        ("    5.5 Future Direction", "51"),
-        ("    5.6 Conclusion", "51"),
-        ("References", "53"),
-        ("Appendices", "55"),
-        ("    Appendix A: Complete 12D Feature Extraction Syntax Rules for 5 Languages", "55"),
-        ("    Appendix B: Algorithmic Pseudocode for Graph Synthesis", "56"),
-        ("    Appendix C: Experimental Hyperparameter Configurations", "56")
+        ("        4.1.5 Member 02 semantic & 800-D multimodal fusion benchmarks", "43"),
+        ("    4.2 Discussion", "47"),
+        ("        4.2.1 Analysis of structural feature group contributions", "47"),
+        ("        4.2.2 Language-specific structural ambiguity analysis", "47"),
+        ("        4.2.3 Error analysis and false prediction breakdown", "48"),
+        ("        4.2.4 Justification for multimodal late fusion", "48"),
+        ("5. Chapter 5 - General Discussion and Conclusion", "49"),
+        ("    5.1 Overview", "49"),
+        ("    5.2 Findings that Address Research Aims, Objectives, and Questions", "49"),
+        ("    5.3 Summary of this Research’s Contributions", "50"),
+        ("    5.4 Research Limitations", "50"),
+        ("    5.5 Future Direction", "50"),
+        ("    5.6 Conclusion", "50"),
+        ("References", "52"),
+        ("Appendices", "54"),
+        ("    Appendix A: Complete 12D Feature Extraction Syntax Rules for 5 Languages", "54"),
+        ("    Appendix B: Algorithmic Pseudocode for Graph Synthesis", "55"),
+        ("    Appendix C: Experimental Hyperparameter Configurations", "55")
     ]
     tbl_toc = doc.add_table(rows=0, cols=2)
     tbl_toc.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -745,9 +745,9 @@ def build_dissertation():
         ("Table 3.3: Attributed Residual Hybrid GNN architecture hyperparameter configuration", "30"),
         ("Table 3.4: Enterprise SaaS commercialization pricing and service tier specifications", "34"),
         ("Table 4.1: Standalone GNN feature ablation benchmark results across 5 programming languages", "36"),
-        ("Table 4.2: Unseen real-world (n=382) and equal-sample (8,000/lang) cross-language benchmarks", "42"),
+        ("Table 4.2: Equal-sample cross-language model comparison (Train=8,000/lang, Test=14/lang)", "42"),
         ("Table 4.3: Leak-free 5-fold CV (n=1,000) and real-world (n=382) multimodal fusion evaluation", "44"),
-        ("Table 4.4: Per-language real-world multimodal performance breakdown (n=382 GitHub contracts)", "46")
+        ("Table 4.4: Per-language real-world multimodal performance breakdown (n=382 GitHub contracts)", "45")
     ]
     for t_str, pg in tables_list:
         p_t = doc.add_paragraph()
@@ -783,8 +783,8 @@ def build_dissertation():
         ("Figure 4.7: Combined ROC and Precision-Recall evaluation across ablation configurations (Solidity)", "41"),
         ("Figure 4.8: Equal-sample cross-language model comparison across 5 ecosystems (Train=8,000/lang, Test=14/lang)", "42"),
         ("Figure 4.9: Member 02 semantic CodeBERT (768-D) vs TF-IDF baselines on sanitized CV and real-world sets", "44"),
-        ("Figure 4.10: Clean 5-fold CV (n=1,000) and real-world (n=382) multimodal fusion synergy comparison", "46"),
-        ("Figure 4.11: Cross-ecosystem localized AST/CFG vulnerability audit graphs (Vyper, Rust, Go, C++)", "47")
+        ("Figure 4.10: Clean 5-fold CV (n=1,000) and real-world (n=382) multimodal fusion synergy comparison", "45"),
+        ("Figure 4.11: Cross-ecosystem localized AST/CFG vulnerability audit graphs (Vyper, Rust, Go, C++)", "46")
     ]
     for f_str, pg in figures_list:
         p_f = doc.add_paragraph()
@@ -1913,11 +1913,11 @@ def build_dissertation():
     add_body_p("Figure 4.6 shows why feature choice matters: the Quantitative-Only (2D) and Context/Topology (4D) models collapse to predicting Vulnerable on almost every contract, sitting at 50.00% accuracy (MCC = 0.0000). By contrast, the Combined 12D GNN balances True Positives (TP = 398) and True Negatives (TN = 396) across 1,000 test contracts (MCC = 0.5880, ROC-AUC = 0.8147).")
 
     add_subsec_heading("4.1.4 Model comparison, real-world GitHub evaluation, and model selection rationale")
-    add_body_p("To prevent majority-language skew where Solidity (286 GitHub files) outweighs smaller unseen corpora like C++ (14 files) or Go (16 files), Figure 4.8 evaluates all candidate structural models under balanced training and balanced real-world testing (Train = 8,000 contracts per language, Real-World Test = 14 contracts per language). Table 4.2 then lists exact metrics for both the equal-sample split and the full 382-contract GitHub benchmark.")
+    add_body_p("To prevent majority-language skew where Solidity (286 GitHub files) outweighs smaller unseen corpora like C++ (14 files) or Go (16 files), Figure 4.8 evaluates all candidate structural models under balanced training and balanced real-world testing (Train = 8,000 contracts per language, Real-World Test = 14 contracts per language). Table 4.2 lists the exact per-ecosystem accuracies for this balanced benchmark, while the full 382-contract GitHub breakdown is reported in Section 4.1.5 (Table 4.4).")
 
-    add_image_figure(M1_FIGS / "equal_5lang_realworld_comparison.png", "Figure 4.8: Equal-sample cross-language model comparison across 5 ecosystems (Train=8,000/lang, Test=14/lang).")
+    add_image_figure(M1_FIGS / "equal_5lang_realworld_comparison.png", "Figure 4.8: Equal-sample cross-language model comparison across 5 ecosystems (Train=8,000/lang, Test=14/lang).", width=Inches(4.9))
 
-    add_table_caption("Table 4.2: Unseen real-world (n=382) and equal-sample (8,000/lang) cross-language benchmarks")
+    add_table_caption("Table 4.2: Equal-sample cross-language model comparison (Train=8,000/lang, Test=14/lang)")
     tbl_rw1 = doc.add_table(rows=1, cols=6)
     tbl_rw1.alignment = WD_TABLE_ALIGNMENT.CENTER
     set_table_borders(tbl_rw1, "CBD5E0")
@@ -1931,16 +1931,11 @@ def build_dissertation():
         set_cell_margins(c, 70, 70, 80, 80)
 
     rw1_rows = [
-        ["Solidity (Full Real-World)", "286", "40.91%", "49.30%", "56.64%", "81.47%"],
-        ["Vyper (Full Real-World)", "30", "43.33%", "40.00%", "46.67%", "66.67%"],
-        ["Rust (Full Real-World)", "36", "50.00%", "55.56%", "61.11%", "66.67%"],
-        ["Go (Full Real-World)", "16", "43.75%", "50.00%", "50.00%", "75.00%"],
-        ["C++ (Full Real-World)", "14", "42.86%", "50.00%", "42.86%", "78.57%"],
-        ["Solidity (Equal 8k Train)", "14", "50.00%", "57.14%", "64.29%", "71.43%"],
-        ["Vyper (Equal 8k Train)", "14", "57.14%", "42.86%", "42.86%", "71.43%"],
-        ["Rust (Equal 8k Train)", "14", "42.86%", "64.29%", "57.14%", "64.29%"],
-        ["Go (Equal 8k Train)", "14", "42.86%", "50.00%", "50.00%", "78.57%"],
-        ["C++ (Equal 8k Train)", "14", "64.29%", "71.43%", "71.43%", "78.57%"],
+        ["Solidity", "14", "50.00%", "57.14%", "64.29%", "71.43%"],
+        ["Vyper", "14", "57.14%", "42.86%", "42.86%", "71.43%"],
+        ["Rust", "14", "42.86%", "64.29%", "57.14%", "64.29%"],
+        ["Go", "14", "42.86%", "50.00%", "50.00%", "78.57%"],
+        ["C++", "14", "64.29%", "71.43%", "71.43%", "78.57%"],
     ]
     for r_data in rw1_rows:
         row = tbl_rw1.add_row()
@@ -1954,7 +1949,7 @@ def build_dissertation():
             set_cell_margins(cell, 50, 50, 70, 70)
     doc.add_paragraph()
 
-    add_body_p("Model Selection Rationale: Based on Figure 4.8 and Table 4.2, we rejected Logistic Regression (42.86%–64.29% equal-sample accuracy; 40.91%–50.00% full real-world) because linear classifiers treat node features independently and cannot trace edge paths between guards and external calls. Single-layer GCN (42.86%–71.43%) improved slightly on Solidity and Rust yet diluted rare vulnerable nodes across multi-function files via uniform averaging. Standalone Hybrid GATv2+GIN added attention weighting over critical edges, reaching 64.29% on Solidity and 71.43% on C++, but aggregated block vectors alone still missed intra-block CEI statement ordering on Vyper (42.86%) and Go (50.00%). Therefore, we selected the Member 01 UI Hybrid Structural Engine—which combines the 32-D Hybrid GATv2+GIN representation with explicit intra-block CEI and guard-order rules—because it consistently outperformed all baselines in every ecosystem (64.29%–78.57% equal-sample; 81.47% on full Solidity and 78.53% overall across 382 real-world contracts). We then paired its 32-D embedding with Member 02's 768-D CodeBERT vector in Section 4.1.5 to capture semantic naming intent as well.")
+    add_body_p("Model Selection Rationale: Based on Figure 4.8 and Table 4.2, we rejected Logistic Regression (42.86%–64.29% equal-sample accuracy) because linear classifiers treat node features independently and cannot trace edge paths between guards and external calls. Single-layer GCN (42.86%–71.43%) improved slightly on Solidity and Rust yet diluted rare vulnerable nodes across multi-function files via uniform averaging. Standalone Hybrid GATv2+GIN added attention weighting over critical edges, reaching 64.29% on Solidity and 71.43% on C++, but aggregated block vectors alone still missed intra-block CEI statement ordering on Vyper (42.86%) and Go (50.00%). Therefore, we selected the Member 01 UI Hybrid Structural Engine—which combines the 32-D Hybrid GATv2+GIN representation with explicit intra-block CEI and guard-order rules—because it consistently outperformed all baselines in every ecosystem under equal-sample testing (64.29%–78.57%) and reaches 78.53% overall accuracy across the full 382 unseen GitHub contracts reported in Section 4.1.5. We paired its 32-D embedding with Member 02's 768-D CodeBERT vector to capture semantic naming intent as well.")
 
     add_subsec_heading("4.1.5 Member 02 semantic & 800-D multimodal fusion benchmarks")
     add_body_p("To prevent comment or path leakage, all source files passed through sanitize_code() before Member 02 extracted 768-D features with offline microsoft/codebert-base. Figure 4.9 compares CodeBERT against TF-IDF baselines: whereas TF-IDF memorizes synthetic tokens (99.70% CV) and drops to chance on unseen GitHub code (45.03% - 47.91%), CodeBERT retains semantic generalization (76.40% clean 5-fold CV, 62.30% zero-shot real-world).")
