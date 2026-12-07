@@ -36,7 +36,6 @@ FIG_DIR = FUSION_DIR / "output_figures"
 
 st.set_page_config(
     page_title="Group 06: Multimodal Smart Contract Audit",
-    page_icon="🛡️",
     layout="wide",
 )
 
@@ -59,7 +58,6 @@ def _load_member01_engine():
     # Import core engine safely with stubbed streamlit during first import if needed
     import importlib
     real_st = sys.modules["streamlit"]
-    stub = types.ModuleType("streamlit")
     stub: Any = types.ModuleType("streamlit")
     no = lambda *a, **k: None
     ctx = type("C", (), {"__enter__": lambda s: s, "__exit__": lambda s, *a: None, "__getattr__": lambda s, n: no})
@@ -89,7 +87,6 @@ m1_engine = _load_member01_engine()
 
 if str(MEMBER02_DIR / "scripts") not in sys.path:
     sys.path.insert(0, str(MEMBER02_DIR / "scripts"))
-from common_utils import sanitize_code  # noqa: E402
 from common_utils import sanitize_code  # type: ignore[import-not-found]  # noqa: E402
 
 
@@ -395,7 +392,6 @@ def _format_struct_desc(vb: dict) -> str:
     return f"Graph Node B{vb['block_id']} [{vb['short_label']}] (Red Node) — " + ", ".join(tags)
 
 
-def _format_finding_location(vb: dict, file_label: str = None) -> str:
 def _format_finding_location(vb: dict, file_label: Optional[str] = None) -> str:
     """Format exact file (if project audit), block ID, function, and line numbers."""
     loc = f"Block B{vb['block_id']} -> `{vb['fn_name']}` ({vb['lines']})"
@@ -405,14 +401,6 @@ def _format_finding_location(vb: dict, file_label: Optional[str] = None) -> str:
 def _lookup_playbook(vtype: str, default_desc: str) -> list:
     """Match a detected vulnerability name against curated remediation patterns."""
     matched_key = next((k for k in SUGGESTION_PLAYBOOK if k.lower() in vtype.lower()), None)
-    return SUGGESTION_PLAYBOOK.get(
-        matched_key,
-        [
-            ("Apply Strict Authorization & Bounds Validation (Best Fix)", default_desc, "// Enforce guard check before state mutation"),
-            ("Refactor External Interactions to Checks-Effects-Interactions", "Isolate external calls after state updates.", "// Update state before external call"),
-            ("Add Explicit Regression Unit Tests", "Cover this execution path with failure tests.", "// Assert revert on unauthorized/invalid input"),
-        ],
-    )
     if matched_key is not None:
         return SUGGESTION_PLAYBOOK[matched_key]
     return [
@@ -429,7 +417,7 @@ def _rank_findings_to_suggestions(flat_findings: list, language: str, is_project
         return [
             {
                 "rank": 1,
-                "badge": "⭐ BEST PRACTICE (#1 Recommended)",
+                "badge": "BEST PRACTICE (#1 Recommended)",
                 "title": f"All 5 {language} Structural Checks Passed — Maintain Guard Invariants",
                 "location": scope_text,
                 "struct_match": "F5 Guard active or safe state ordering across blocks; Multimodal Fusion verified SAFE.",
@@ -469,7 +457,7 @@ def _rank_findings_to_suggestions(flat_findings: list, language: str, is_project
     ranked = [
         {
             "rank": 1,
-            "badge": "⭐ #1 BEST RECOMMENDED FIX",
+            "badge": "#1 BEST RECOMMENDED FIX",
             "title": f"[{vtype} | {top_fd['severity']}] {playbook_items[0][0]}",
             "location": top_loc,
             "struct_match": top_struct,
@@ -563,7 +551,6 @@ def _combine_multimodal_score(m1_risk: float, fuse_prob: float, has_vuln_blocks:
     return mm_score, ("VULNERABLE" if mm_score >= 55.0 else "SAFE")
 
 
-def run_multimodal_audit(code_str: str, filename: str, tok, cb, sem_clf, fuse_clf) -> dict:
 def run_multimodal_audit(code_str: str, filename: str, tok, cb, sem_clf, fuse_clf) -> Optional[dict]:
     """Execute Member 01 Structural GNN + Member 02 CodeBERT Semantic + 800-D Multimodal Fusion."""
     res_m1 = m1_engine.analyze_contract_pipeline(code_str, filename)
@@ -581,7 +568,6 @@ def run_multimodal_audit(code_str: str, filename: str, tok, cb, sem_clf, fuse_cl
     }
 
 
-def run_multimodal_project_audit(file_entries: list, project_name: str, tok, cb, sem_clf, fuse_clf) -> dict:
 def run_multimodal_project_audit(file_entries: list, project_name: str, tok, cb, sem_clf, fuse_clf) -> Optional[dict]:
     """Execute unified Multimodal Audit (Member 01 Project Structure + Member 02 CodeBERT + 800-D Fusion) across a multi-file folder/.zip."""
     proj_m1 = m1_engine.analyze_project_folder(file_entries, project_name=project_name)
@@ -606,7 +592,7 @@ def run_multimodal_project_audit(file_entries: list, project_name: str, tok, cb,
         file_rows.append({
             "File": res["filename"],
             "Language": res["language"],
-            "Verdict": f"🚨 {mm_v}" if mm_v == "VULNERABLE" else f"🛡️ {mm_v}",
+            "Verdict": mm_v,
             "M1 %": round(float(res["risk_score"]), 1),
             "M2 %": round(sp, 1),
             "Multimodal %": round(mm_s, 1),
@@ -653,11 +639,11 @@ def _render_ranked_suggestions(suggestions: list, default_lang: str) -> None:
         st_lang = "cpp" if code_lang == "C++" else code_lang.lower()
         col_fix, col_src = st.columns(2)
         with col_fix:
-            st.caption("✅ Recommended Fix Pattern:")
+            st.caption("Recommended Fix Pattern:")
             st.code(sug["fix_snippet"], language=st_lang)
         if "vuln_code" in sug:
             with col_src:
-                st.caption(f"🚨 Vulnerable Section ({sug['location']}):")
+                st.caption(f"Vulnerable Section ({sug['location']}):")
                 st.code(sug["vuln_code"], language=st_lang)
 
 
@@ -670,7 +656,7 @@ with st.sidebar:
     st.title("Group 06 Audit")
     nav = st.radio(
         "Mode",
-        ["📄 Single Contract", "📁 Folder / .zip Project"],
+        ["Single Contract", "Folder / .zip Project"],
     )
 
 st.markdown('<div class="main-header">Multimodal Smart Contract Vulnerability Audit</div>', unsafe_allow_html=True)
@@ -683,7 +669,7 @@ def _render_vuln_scope(lang: str) -> None:
     st.dataframe(pd.DataFrame(rows, columns=["ID", "Vulnerability", "Severity"]), width="stretch", hide_index=True)
 
 
-if nav == "📄 Single Contract":
+if nav == "Single Contract":
     col_in, col_scope = st.columns([1, 1.25])
     with col_in:
         lang_mode = st.selectbox("Language", ["Auto-Detect", "Solidity", "Vyper", "Rust", "Go", "C++"])
@@ -701,17 +687,17 @@ if nav == "📄 Single Contract":
             sample_code = st.text_area("Source Code", height=200, placeholder="Paste smart contract code here...")
         else:
             sample_list = [
-                ("🚨 [Solidity] VulnerableBank (Multi-Flaw)", "vulnerable_bank_full.sol"),
-                ("🚨 [Solidity] Reentrancy", "solidity_vulnerable_reentrancy.sol"),
-                ("🛡️ [Solidity] Safe Token", "solidity_safe_token.sol"),
-                ("🚨 [Vyper] Vulnerable Bank", "vyper_vulnerable_bank.vy"),
-                ("🛡️ [Vyper] Safe Vault", "vyper_safe_vault.vy"),
-                ("🚨 [Rust] Vulnerable Solana", "rust_vulnerable_overflow.rs"),
-                ("🛡️ [Rust] Safe Escrow", "rust_safe_escrow.rs"),
-                ("🚨 [Go] Vulnerable Chaincode", "go_vulnerable_state.go"),
-                ("🛡️ [Go] Safe Chaincode", "go_safe_chaincode.go"),
-                ("🚨 [C++] Vulnerable EOSIO", "cpp_vulnerable_memory.cpp"),
-                ("🛡️ [C++] Safe DEX", "cpp_safe_dex.cpp"),
+                ("[VULNERABLE] [Solidity] VulnerableBank (Multi-Flaw)", "vulnerable_bank_full.sol"),
+                ("[VULNERABLE] [Solidity] Reentrancy", "solidity_vulnerable_reentrancy.sol"),
+                ("[SAFE] [Solidity] Safe Token", "solidity_safe_token.sol"),
+                ("[VULNERABLE] [Vyper] Vulnerable Bank", "vyper_vulnerable_bank.vy"),
+                ("[SAFE] [Vyper] Safe Vault", "vyper_safe_vault.vy"),
+                ("[VULNERABLE] [Rust] Vulnerable Solana", "rust_vulnerable_overflow.rs"),
+                ("[SAFE] [Rust] Safe Escrow", "rust_safe_escrow.rs"),
+                ("[VULNERABLE] [Go] Vulnerable Chaincode", "go_vulnerable_state.go"),
+                ("[SAFE] [Go] Safe Chaincode", "go_safe_chaincode.go"),
+                ("[VULNERABLE] [C++] Vulnerable EOSIO", "cpp_vulnerable_memory.cpp"),
+                ("[SAFE] [C++] Safe DEX", "cpp_safe_dex.cpp"),
             ]
             if lang_mode != "Auto-Detect":
                 sample_list = [s for s in sample_list if f"[{lang_mode}]" in s[0]] or sample_list
@@ -761,8 +747,7 @@ contract VulnerableBank {
                 c0, c1, c2, c3 = st.columns([1.4, 1, 1, 1])
                 with c0:
                     badge_cls = "badge-vuln" if out["mm_verdict"] == "VULNERABLE" else "badge-safe"
-                    icon = "🚨" if out["mm_verdict"] == "VULNERABLE" else "🛡️"
-                    st.markdown(f'<div class="{badge_cls}">{icon} {out["mm_verdict"]}</div>', unsafe_allow_html=True)
+                    st.markdown(f'<div class="{badge_cls}">{out["mm_verdict"]}</div>', unsafe_allow_html=True)
                 with c1:
                     st.metric("Member 01 (Structure)", f"{m1['risk_score']:.1f}%")
                 with c2:
@@ -843,8 +828,7 @@ else:
                 c0, c1, c2, c3, c4 = st.columns([1.4, 0.9, 0.9, 0.9, 0.9])
                 with c0:
                     badge_cls = "badge-vuln" if p_out["mm_verdict"] == "VULNERABLE" else "badge-safe"
-                    icon = "🚨" if p_out["mm_verdict"] == "VULNERABLE" else "🛡️"
-                    st.markdown(f'<div class="{badge_cls}">{icon} {p_out["mm_verdict"]}</div>', unsafe_allow_html=True)
+                    st.markdown(f'<div class="{badge_cls}">{p_out["mm_verdict"]}</div>', unsafe_allow_html=True)
                 with c1:
                     st.metric("Member 01 (Structure)", f"{pm1['risk_score']:.1f}%")
                 with c2:

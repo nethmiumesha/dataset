@@ -42,7 +42,6 @@ from ast_cfg_feature_extractor import extract_contract_features
 # ==============================================================================
 st.set_page_config(
     page_title="Member 01: Structural GNN Audit Engine",
-    page_icon="🛡️",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -1135,7 +1134,7 @@ def build_5check_status_df(lang, vuln_blocks):
             "ID": code_id,
             "Checked Vulnerability": cat_name,
             "Severity": severity,
-            "Status": "🚨 DETECTED" if is_hit else "🛡️ Clear",
+            "Status": "DETECTED" if is_hit else "Clear",
             "What Is Checked": desc,
         })
     return pd.DataFrame(rows)
@@ -1149,21 +1148,21 @@ with st.sidebar:
     st.caption("Department of ICT | University of Ruhuna | Group 06")
     st.markdown("---")
 
-    st.markdown("### 🟢 Multi-Language Models")
+    st.markdown("### Multi-Language Models")
     cols_s = st.columns(2)
     for idx, lang in enumerate(["Solidity", "Vyper", "Rust", "Go", "C++"]):
         col = cols_s[idx % 2]
         is_active = lang.lower() in models_dict
-        col.caption(f"**{lang}**: {'🟢 Ready' if is_active else '🔴 Missing'}")
+        col.caption(f"**{lang}**: {'Ready' if is_active else 'Missing'}")
 
     st.markdown("---")
     nav_option = st.radio(
         "Navigation",
         [
-            "🔍 Single Contract Audit",
-            "📁 Folder / Project Audit",
-            "⚖️ Safe vs Vulnerable Comparison",
-            "📊 Benchmarks & Model Comparison",
+            "Single Contract Audit",
+            "Folder / Project Audit",
+            "Safe vs Vulnerable Comparison",
+            "Benchmarks & Model Comparison",
         ],
     )
 
@@ -1176,8 +1175,8 @@ st.markdown('<div class="sub-header">Multi-Language Structural GNN & AST/CFG Vul
 # ==============================================================================
 # TAB 1: SINGLE CONTRACT AUDIT
 # ==============================================================================
-if nav_option == "🔍 Single Contract Audit":
-    st.subheader("🔍 Single Contract Audit")
+if nav_option == "Single Contract Audit":
+    st.subheader("Single Contract Audit")
 
     col_in, col_code = st.columns([1, 1.6])
     with col_in:
@@ -1195,17 +1194,17 @@ if nav_option == "🔍 Single Contract Audit":
 
         if input_type == "Benchmark Samples":
             sample_list = [
-                ("🚨 [Solidity] VulnerableBank (Multi-Flaw)", "vulnerable_bank_full.sol"),
-                ("🚨 [Solidity] Classic Reentrancy", "solidity_vulnerable_reentrancy.sol"),
-                ("🛡️ [Solidity] Safe Token Vault", "solidity_safe_token.sol"),
-                ("🚨 [Vyper] Vulnerable Bank", "vyper_vulnerable_bank.vy"),
-                ("🛡️ [Vyper] Safe Vault", "vyper_safe_vault.vy"),
-                ("🚨 [Rust] Vulnerable Solana", "rust_vulnerable_overflow.rs"),
-                ("🛡️ [Rust] Safe Anchor Escrow", "rust_safe_escrow.rs"),
-                ("🚨 [Go] Vulnerable Chaincode", "go_vulnerable_state.go"),
-                ("🛡️ [Go] Safe Chaincode", "go_safe_chaincode.go"),
-                ("🚨 [C++] Vulnerable EOSIO", "cpp_vulnerable_memory.cpp"),
-                ("🛡️ [C++] Safe DEX", "cpp_safe_dex.cpp"),
+                ("[VULNERABLE] [Solidity] VulnerableBank (Multi-Flaw)", "vulnerable_bank_full.sol"),
+                ("[VULNERABLE] [Solidity] Classic Reentrancy", "solidity_vulnerable_reentrancy.sol"),
+                ("[SAFE] [Solidity] Safe Token Vault", "solidity_safe_token.sol"),
+                ("[VULNERABLE] [Vyper] Vulnerable Bank", "vyper_vulnerable_bank.vy"),
+                ("[SAFE] [Vyper] Safe Vault", "vyper_safe_vault.vy"),
+                ("[VULNERABLE] [Rust] Vulnerable Solana", "rust_vulnerable_overflow.rs"),
+                ("[SAFE] [Rust] Safe Anchor Escrow", "rust_safe_escrow.rs"),
+                ("[VULNERABLE] [Go] Vulnerable Chaincode", "go_vulnerable_state.go"),
+                ("[SAFE] [Go] Safe Chaincode", "go_safe_chaincode.go"),
+                ("[VULNERABLE] [C++] Vulnerable EOSIO", "cpp_vulnerable_memory.cpp"),
+                ("[SAFE] [C++] Safe DEX", "cpp_safe_dex.cpp"),
             ]
             if selected_lang_mode != "Auto-Detect":
                 filtered = [s for s in sample_list if f"[{selected_lang_mode}]" in s[0]]
@@ -1259,17 +1258,17 @@ contract VulnerableBank {
 
     with col_code:
         st.markdown(f"**Selected Language:** `{detected_lang}` | **File:** `{contract_filename}`")
-        st.markdown(f"#### 🎯 5 Target Vulnerabilities Checked for `{detected_lang}`")
+        st.markdown(f"#### 5 Target Vulnerabilities Checked for `{detected_lang}`")
         df_scope = pd.DataFrame(
             get_ecosystem_scope_info(detected_lang),
             columns=["ID", "Vulnerability Checked", "Severity", "Detection Rule / Structural Basis"],
         )
         st.dataframe(df_scope, width="stretch", hide_index=True)
 
-        with st.expander("📄 Source Code Preview", expanded=False):
+        with st.expander("Source Code Preview", expanded=False):
             st.code(sample_code, language="cpp" if detected_lang == "C++" else detected_lang.lower())
 
-    if st.button("🚀 Run Structural Audit", type="primary", width="stretch"):
+    if st.button("Run Structural Audit", type="primary", width="stretch"):
         if not sample_code.strip() or sample_code.strip() == "// Paste smart contract source code here...":
             st.warning("Please provide valid smart contract source code.")
         else:
@@ -1283,33 +1282,33 @@ contract VulnerableBank {
                 if res["verdict"] == "SAFE":
                     c1, c2 = st.columns([1.8, 1])
                     with c1:
-                        st.markdown('<div class="badge-safe">🛡️ VERDICT: SAFE CONTRACT</div>', unsafe_allow_html=True)
+                        st.markdown('<div class="badge-safe">VERDICT: SAFE CONTRACT</div>', unsafe_allow_html=True)
                     with c2:
                         st.metric("Risk Score", f"{res['risk_score']:.2f}%")
                     st.success(f"Checked all 5 `{res['language']}` target vulnerabilities below — none were detected in the contract structure.")
                 else:
                     k1, k2, k3 = st.columns([1.6, 1, 1])
                     with k1:
-                        st.markdown('<div class="badge-vuln">🚨 VERDICT: VULNERABLE CONTRACT</div>', unsafe_allow_html=True)
+                        st.markdown('<div class="badge-vuln">VERDICT: VULNERABLE CONTRACT</div>', unsafe_allow_html=True)
                     with k2:
                         st.metric("Risk Score", f"{res['risk_score']:.2f}%")
                     with k3:
                         st.metric("Vulnerable Blocks", len(res["vuln_blocks"]))
 
-                st.markdown(f"#### ✅ `{res['language']}` 5-Vulnerability Check Result")
+                st.markdown(f"#### `{res['language']}` 5-Vulnerability Check Result")
                 st.dataframe(build_5check_status_df(res["language"], res["vuln_blocks"]), width="stretch", hide_index=True)
 
-                st.markdown("#### 🕸️ AST / CFG Code Structure Diagram")
-                st.caption("🟣 Purple = Hub | 🟢 Green = Safe Block | 🔴 Red = Vulnerable Block")
+                st.markdown("#### AST / CFG Code Structure Diagram")
+                st.caption("Purple = Hub | Green = Safe Block | Red = Vulnerable Block")
                 fig_g = plot_localized_ast_cfg_graph(res["graph"], res["block_records"], res["verdict"])
                 st.pyplot(fig_g)
 
                 if res["vuln_blocks"]:
-                    st.markdown("#### 🎯 Vulnerable Sections Found")
+                    st.markdown("#### Vulnerable Sections Found")
                     for vb in res["vuln_blocks"]:
                         st.markdown(f"""
                         <div class="block-card-vuln">
-                            <span style="color:#B91C1C; font-weight:800;">🚨 B{vb['block_id']}: <code>{vb['fn_name']}</code> ({vb['lines']})</span>
+                            <span style="color:#B91C1C; font-weight:800;">B{vb['block_id']}: <code>{vb['fn_name']}</code> ({vb['lines']})</span>
                             <br><b>Vulnerability:</b> {', '.join(f['vuln_type'] for f in vb['findings'])}
                             <br><span style="color:#4B5563; font-size:0.9rem;">{' | '.join(f['desc'] for f in vb['findings'])}</span>
                         </div>
@@ -1320,8 +1319,8 @@ contract VulnerableBank {
 # ==============================================================================
 # TAB 2: FOLDER / PROJECT AUDIT
 # ==============================================================================
-elif nav_option == "📁 Folder / Project Audit":
-    st.subheader("📁 Folder Project & Multi-File Audit")
+elif nav_option == "Folder / Project Audit":
+    st.subheader("Folder Project & Multi-File Audit")
     batch_mode = st.radio(
         "Project Source",
         [
@@ -1362,7 +1361,7 @@ elif nav_option == "📁 Folder / Project Audit":
                 file_entries.append((f_entry.name, f_entry.read().decode("utf-8", errors="ignore")))
 
     st.write(f"Files discovered: **{len(file_entries)}**")
-    if st.button("🚀 Run Project Audit", type="primary"):
+    if st.button("Run Project Audit", type="primary"):
         if not file_entries:
             st.warning("No smart contract files found.")
         else:
@@ -1373,25 +1372,25 @@ elif nav_option == "📁 Folder / Project Audit":
             else:
                 st.markdown("---")
                 if proj_res["verdict"] == "SAFE":
-                    st.markdown('<div class="badge-safe">🛡️ PROJECT VERDICT: SAFE</div>', unsafe_allow_html=True)
+                    st.markdown('<div class="badge-safe">PROJECT VERDICT: SAFE</div>', unsafe_allow_html=True)
                 else:
                     m1, m2, m3 = st.columns([1.5, 1, 1])
                     with m1:
-                        st.markdown('<div class="badge-vuln">🚨 PROJECT VERDICT: VULNERABLE</div>', unsafe_allow_html=True)
+                        st.markdown('<div class="badge-vuln">PROJECT VERDICT: VULNERABLE</div>', unsafe_allow_html=True)
                     with m2:
                         st.metric("Risk Score", f"{proj_res['risk_score']:.2f}%")
                     with m3:
                         st.metric("Vulnerable Files", f"{proj_res['vuln_file_count']} / {proj_res['file_count']}")
 
-                st.markdown(f"#### ✅ Checked Vulnerabilities ({proj_res['language']})")
+                st.markdown(f"#### Checked Vulnerabilities ({proj_res['language']})")
                 all_proj_vuln_blocks = [b for r in proj_res["file_results"] for b in r["vuln_blocks"]]
                 st.dataframe(build_5check_status_df(proj_res["language"], all_proj_vuln_blocks), width="stretch", hide_index=True)
 
-                st.markdown("#### 🕸️ Project Code Structure Diagram")
+                st.markdown("#### Project Code Structure Diagram")
                 st.pyplot(plot_project_structure_graph(proj_res))
 
                 if proj_res["all_vuln_findings"]:
-                    st.markdown("#### 🎯 Vulnerable Findings")
+                    st.markdown("#### Vulnerable Findings")
                     df_pf = pd.DataFrame([
                         {
                             "File": f["file"],
@@ -1407,11 +1406,11 @@ elif nav_option == "📁 Folder / Project Audit":
 # ==============================================================================
 # TAB 3: SAFE VS VULNERABLE COMPARISON
 # ==============================================================================
-elif nav_option == "⚖️ Safe vs Vulnerable Comparison":
-    st.subheader("⚖️ Safe vs Vulnerable Structural Comparison")
+elif nav_option == "Safe vs Vulnerable Comparison":
+    st.subheader("Safe vs Vulnerable Structural Comparison")
     comp_lang = st.selectbox("Select Ecosystem", ["Solidity", "Vyper", "Rust", "Go", "C++"])
 
-    st.markdown(f"#### 🎯 5 Target Vulnerabilities Checked for `{comp_lang}`")
+    st.markdown(f"#### 5 Target Vulnerabilities Checked for `{comp_lang}`")
     st.dataframe(
         pd.DataFrame(get_ecosystem_scope_info(comp_lang), columns=["ID", "Vulnerability Checked", "Severity", "Basis"]),
         width="stretch",
@@ -1433,19 +1432,19 @@ elif nav_option == "⚖️ Safe vs Vulnerable Comparison":
 
     col_left, col_right = st.columns(2)
     with col_left:
-        st.markdown('<div class="badge-safe">🛡️ SAFE CONTRACT</div>', unsafe_allow_html=True)
+        st.markdown('<div class="badge-safe">SAFE CONTRACT</div>', unsafe_allow_html=True)
         st.metric("Risk Score", f"{res_s['risk_score']:.2f}%")
         st.pyplot(plot_localized_ast_cfg_graph(res_s["graph"], res_s["block_records"], "SAFE"))
     with col_right:
-        st.markdown('<div class="badge-vuln">🚨 VULNERABLE CONTRACT</div>', unsafe_allow_html=True)
+        st.markdown('<div class="badge-vuln">VULNERABLE CONTRACT</div>', unsafe_allow_html=True)
         st.metric("Risk Score", f"{res_v['risk_score']:.2f}%")
         st.pyplot(plot_localized_ast_cfg_graph(res_v["graph"], res_v["block_records"], "VULNERABLE"))
 
 # ==============================================================================
 # TAB 4: BENCHMARKS & MODEL COMPARISON
 # ==============================================================================
-elif nav_option == "📊 Benchmarks & Model Comparison":
-    st.subheader("📊 Member 01 Model Comparison & Ablation Benchmarks")
+elif nav_option == "Benchmarks & Model Comparison":
+    st.subheader("Member 01 Model Comparison & Ablation Benchmarks")
 
     eq_csv = os.path.join(BENCH_DIR, "equal_5lang_realworld_comparison.csv")
     rw_csv = os.path.join(BENCH_DIR, "realworld_model_comparison.csv")
