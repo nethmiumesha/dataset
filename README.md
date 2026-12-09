@@ -164,7 +164,12 @@ To avoid conflating in-distribution synthetic memorization with true out-of-dist
 
 ## 🛠️ Execution & Reproduction Instructions
 
-1. **Verify Member 01 Structural GNN Pipeline locally:**
+1. **Install Python dependencies cleanly on any machine:**
+```bash
+pip install -r requirements.txt
+```
+
+2. **Verify Member 01 Structural GNN Pipeline locally:**
 ```bash
 python 02_Member_01_Structural_GNN/test_member01_pipeline.py
 python -m streamlit run 02_Member_01_Structural_GNN/app_member01_ui.py --server.port 8501

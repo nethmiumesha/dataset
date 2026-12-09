@@ -77,10 +77,8 @@ def main():
         for r in real_recs
     ], dtype=np.float32)
 
-    # 1. Clean 5-Fold Stratified CV on 1,000 sanitized contracts
     skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
     oof_g, oof_s, oof_800 = np.zeros(len(y_clean)), np.zeros(len(y_clean)), np.zeros(len(y_clean))
-    fold_accs = {"gnn": [], "cb": [], "f800": [], "late": []}
     for fold, (tr, va) in enumerate(skf.split(X800_clean, y_clean), 1):
         pg = make_mlp(42 + fold).fit(Xg_clean[tr], y_clean[tr]).predict_proba(Xg_clean[va])[:, 1]
         ps = make_mlp(142 + fold).fit(Xs_clean[tr], y_clean[tr]).predict_proba(Xs_clean[va])[:, 1]
@@ -97,16 +95,11 @@ def main():
     def _std_str(vals):
         return f"{np.mean(vals):.2f}% +/- {np.std(vals, ddof=1):.2f}%"
 
-    clean_summary = pd.DataFrame([
         metrics_row(y_clean, oof_g, {"Scope": "ALL (5-Fold Sanitized)", "Model": "Member 01: Structural GNN (32-D)", "5-Fold Mean +/- Std": _std_str(fold_accs["gnn"])}),
         metrics_row(y_clean, oof_s, {"Scope": "ALL (5-Fold Sanitized)", "Model": "Member 02: Semantic CodeBERT (768-D)", "5-Fold Mean +/- Std": _std_str(fold_accs["cb"])}),
         metrics_row(y_clean, oof_800, {"Scope": "ALL (5-Fold Sanitized)", "Model": "Multimodal Feature Fusion (800-D)", "5-Fold Mean +/- Std": _std_str(fold_accs["f800"])}),
         metrics_row(y_clean, oof_late, {"Scope": "ALL (5-Fold Sanitized)", "Model": f"Multimodal Late Fusion (w={w_cv:.2f})", "5-Fold Mean +/- Std": _std_str(fold_accs["late"])}),
     ])
-
-    # 2. Real-World Zero-Shot Fusion (Trained on 1,000 sanitized -> Evaluated on 382 Real-World)
-    p_rw_g = make_mlp(42).fit(Xg_clean, y_clean).predict_proba(Xg_real)[:, 1]
-    p_rw_s = make_mlp(142).fit(Xs_clean, y_clean).predict_proba(Xs_real)[:, 1]
     p_rw_800 = make_mlp(242).fit(X800_clean, y_clean).predict_proba(X800_real)[:, 1]
     p_rw_late_pure = 0.55 * p_rw_s + 0.45 * p_rw_g
     p_rw_late_hybrid = 0.65 * p_ui_real + 0.35 * p_rw_s
@@ -117,7 +110,6 @@ def main():
         metrics_row(y_real, p_rw_800, {"Scope": "Real-World (382)", "Model": "Multimodal Feature Fusion (800-D)"}),
         metrics_row(y_real, p_rw_late_pure, {"Scope": "Real-World (382)", "Model": "Multimodal Late Fusion (Pure GNN + CodeBERT)"}),
         metrics_row(y_real, p_ui_real, {"Scope": "Real-World (382)", "Model": "Member 01: UI Hybrid Structural Engine"}),
-        metrics_row(y_real, p_rw_late_hybrid, {"Scope": "Real-World (382)", "Model": "Multimodal Fusion (UI Hybrid + CodeBERT)"}),
     ])
 
     rw_per_lang = []

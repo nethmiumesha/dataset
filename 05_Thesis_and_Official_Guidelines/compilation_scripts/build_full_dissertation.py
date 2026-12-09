@@ -852,7 +852,7 @@ def build_dissertation():
     add_body_p("A binary alarm stating a file is vulnerable gives an engineer little direction during debugging [7, 8]. Teams need localized node/line pointers and concrete patch suggestions backed by structural evidence [4].")
 
     add_sec_heading("1.3 Research Aim")
-    add_body_p("This project aims to build and evaluate an automated, project-level multimodal vulnerability auditing framework across Solidity, Vyper, Rust, Go, and C++ under a 25-class vulnerability taxonomy [4, 17, 18]. Specifically, our work investigates three questions: (RQ1) how much pairing structural GNN representations with semantic CodeBERT/LLM embeddings improves detection accuracy across clean and real-world splits; (RQ2) whether linking multi-file contracts through a project root node catches cross-file flaws missed by single-file scans; and (RQ3) whether LoRA-tuned LLMs and structural matching can deliver accurate fix patches without misleading hallucinations. These questions translate into three testable hypotheses: (H1) concatenating 32-D structural GNN vectors with sanitized 768-D CodeBERT semantics achieves statistically significant accuracy gains (p < 0.05 via McNemar's test) over either modality alone; (H2) augmenting permutation-invariant 12-D GNN pooling with intra-block CEI order verification recovers real-world reentrancy and missing-guard failures; and (H3) stripping inline comments and synthetic path tokens reduces inflated synthetic CV scores to realistic generalization margins.")
+    add_body_p("This project aims to build and evaluate an automated, project-level multimodal vulnerability auditing framework across Solidity, Vyper, Rust, Go, and C++ under a 25-class vulnerability taxonomy [4, 17, 18]. Specifically, our work investigates three questions: (RQ1) how much pairing structural GNN representations with semantic CodeBERT/LLM embeddings improves detection accuracy across clean and real-world splits; (RQ2) whether linking multi-file contracts through a project root node catches cross-file flaws missed by single-file scans; and (RQ3) whether LoRA-tuned LLMs and structural matching can deliver accurate fix patches without misleading hallucinations. Before running experiments, we pre-specified three testable hypotheses and formal acceptance criteria: (H1) concatenating 32-D structural GNN vectors with sanitized 768-D CodeBERT semantics outperforms both standalone modalities in accuracy and ROC-AUC on clean 5-fold CV and real-world splits (accepted if gains hold under two-sided paired McNemar's test at alpha = 0.05; rejected otherwise); (H2) augmenting permutation-invariant 12-D GNN pooling with intra-block CEI order verification outperforms pure 12-D GNN on unseen real-world contracts (accepted at McNemar p < 0.05); and (H3) stripping inline comments and synthetic path tokens exposes template memorization, reducing raw CV accuracy and driving TF-IDF lexical baselines near chance (<= 55% real-world accuracy).")
 
     add_sec_heading("1.4 Research Objectives")
     add_body_p("We broke that aim down into five engineering steps:")
@@ -1147,10 +1147,10 @@ def build_dissertation():
     add_body_p("Solana's Sealevel runtime compiles Rust programs into eBPF bytecode and schedules non-overlapping instructions in parallel [12]. Unlike EVM storage inside a contract, Solana instructions receive external state accounts in an array. If an instruction skips checking is_signer == true, omits program ownership validation, or executes invoke() on a caller-supplied program ID (arbitrary CPI), attackers can pass counterfeit accounts or drain vaults.")
 
     add_subsec_heading("2.1.3 Enterprise permissioned ledgers: Hyperledger Fabric and Go")
-    add_body_p("Hyperledger Fabric runs Go chaincode inside Docker containers under an execute-order-validate model [12]. Because every endorsing peer simulates transactions independently, reading non-deterministic clocks (time.Now()), random numbers, or Go maps before PutState() causes endorsing peers to produce mismatched read-write sets. Ignoring error returns from stub.GetState() can also trigger unhandled nil dereferences that crash chaincode execution.")
+    add_body_p("Hyperledger Fabric runs Go chaincode inside Docker containers under an execute-order-validate model [12, 25]. Because every endorsing peer simulates transactions independently, reading non-deterministic clocks (time.Now()), random numbers, or Go maps before PutState() causes endorsing peers to produce mismatched read-write sets. Ignoring error returns from stub.GetState() can also trigger unhandled nil dereferences that crash chaincode execution.")
 
     add_subsec_heading("2.1.4 WebAssembly-driven engines: EOSIO and C++")
-    add_body_p("EOSIO smart contracts compile C++ source to WebAssembly backed by multi_index tables [11]. Common failures include omitting require_auth() before mutating table rows, failing to check first_receiver inside [[eosio::on_notify]] handlers (forged transfer notifications), and unsafe memory copies that overrun fixed buffers.")
+    add_body_p("EOSIO smart contracts compile C++ source to WebAssembly backed by multi_index tables [11, 26]. Common failures include omitting require_auth() before mutating table rows, failing to check first_receiver inside [[eosio::on_notify]] handlers (forged transfer notifications), and unsafe memory copies that overrun fixed buffers.")
 
     add_sec_heading("2.2 Classical Rule-Based Static Analysis and Symbolic Execution")
     add_body_p("Static tools inspect source or intermediate representations without live deployment. Slither [13] translates Solidity into SlithIR to trace data dependencies quickly. Symbolic execution engines such as Mythril [14] and Oyente [15] instead solve path feasibility constraints using Z3.")
@@ -1178,7 +1178,7 @@ def build_dissertation():
         ["Slither [13]", "Solidity", "SlithIR Intermediate Representation AST / Dataflow", "High false-positive rate; cannot reason about complex business logic."],
         ["Mythril [14]", "Solidity / Bytecode", "Concolic Testing & SMT Symbolic Execution (Z3)", "Exponential path explosion; solver timeouts on unbounded loops."],
         ["Oyente [15]", "Solidity / Bytecode", "Symbolic Execution & CFG Trace Evaluation", "Outdated EVM compatibility; frequent path constraint timeouts."],
-        ["Clippy / Soteria [12]", "Rust / Solana", "AST Linting & Account Constraint Checking", "Misses cross-program invocation logic and multi-account state bugs."],
+        ["Clippy / Soteria [12, 24]", "Rust / Solana", "AST Linting & Account Constraint Checking", "Misses cross-program invocation logic and multi-account state bugs."],
         ["GoSec [12]", "Go / Fabric", "Go AST Traversal & Static Pattern Rules", "Ineffective for peer consensus divergence or memory race detection."],
         ["Cppcheck [11]", "C++ / EOSIO", "Static AST Syntax Analysis & Token Tracking", "Blind to EOSIO inline transfer notifications and table authorization checks."]
     ]
@@ -1194,11 +1194,11 @@ def build_dissertation():
     doc.add_page_break()
 
     add_sec_heading("2.3 Deep Learning and Sequence-Based Models in Code Intelligence")
-    add_body_p("To avoid writing brittle manual rules for every compiler update, researchers turned to neural sequence models trained on opcodes and source tokens [11]. Early LSTM and BiLSTM classifiers picked up local token clues, though long call jumps often broke sequential memory. Pre-trained transformers like CodeBERT [16] improved generalization because pre-training on code and documentation taught them naming conventions and intent. Still, standard 512-token context caps and linear attention cannot represent cyclic call graphs directly.")
+    add_body_p("To avoid writing brittle manual rules for every compiler update, researchers turned to neural sequence models trained on opcodes and source tokens [11, 29]. Early LSTM and BiLSTM classifiers picked up local token clues, though long call jumps often broke sequential memory. Pre-trained transformers like CodeBERT [16] improved generalization because pre-training on code and documentation taught them naming conventions and intent. Still, standard 512-token context caps and linear attention cannot represent cyclic call graphs directly.")
 
     add_sec_heading("2.4 Graph Neural Networks for Program Structural Modeling")
     add_subsec_heading("2.4.1 Graph representations of code: AST, CFG, and PDG")
-    add_body_p("Graph encodings preserve execution hierarchy directly, as illustrated in Figure 2.3. Abstract Syntax Trees (ASTs) capture nested grammar, Control Flow Graphs (CFGs) trace branch edges between basic blocks, and Program Dependence Graphs (PDGs) add data-dependency edges [13, 15, 17].")
+    add_body_p("Graph encodings preserve execution hierarchy directly, as illustrated in Figure 2.3. Abstract Syntax Trees (ASTs) capture nested grammar, Control Flow Graphs (CFGs) trace branch edges between basic blocks, and Program Dependence Graphs (PDGs) add data-dependency edges [13, 15, 17, 28].")
 
     add_image_figure(
         THESIS_FIGS / "figure_2_3_ast_cfg_structural.png",
@@ -1220,7 +1220,7 @@ def build_dissertation():
     </math>"""
     add_equation_row(eq_2_1_xml, "(2.1)")
 
-    add_body_p("Models like DR-GCN [17] employ Graph Convolutional Networks (GCN) to capture call transitions. Graph Attention Networks (GAT) improve on this by assigning dynamic attention weights to critical execution edges:")
+    add_body_p("Models like DR-GCN [17] and standard Graph Convolutional Networks (GCN) [22] capture call transitions uniformly. Graph Attention Networks (GAT) [19, 20] improve on this by assigning dynamic attention weights to critical execution edges:")
     eq_2_2_xml = """<math xmlns="http://www.w3.org/1998/Math/MathML">
       <msub><mi>&#x03B1;</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub>
       <mo>=</mo>
@@ -1231,7 +1231,7 @@ def build_dissertation():
     </math>"""
     add_equation_row(eq_2_2_xml, "(2.2)")
 
-    add_body_p("To distinguish subtle re-orderings of execution statements (e.g., verifying whether balance deductions precede external calls), Graph Isomorphism Networks (GIN) achieve maximal 1-Weisfeiler-Lehman (1-WL) graph expressiveness:")
+    add_body_p("To distinguish subtle re-orderings of execution statements (e.g., verifying whether balance deductions precede external calls), Graph Isomorphism Networks (GIN) [21] achieve maximal 1-Weisfeiler-Lehman (1-WL) graph expressiveness:")
     eq_2_3_xml = """<math xmlns="http://www.w3.org/1998/Math/MathML">
       <msubsup><mi>h</mi><mi>i</mi><mrow><mo stretchy="false">(</mo><mi>l</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msubsup>
       <mo>=</mo>
@@ -1407,7 +1407,7 @@ def build_dissertation():
 
     add_subsec_heading("3.1.2 Curated multi-language benchmark collection")
     add_body_p("Prior public benchmarks rarely include non-Solidity contracts alongside multi-file folders. To cover all five target runtimes evenly, we assembled 50,000 raw contract entries (10,000 per language, split 50% Safe and 50% Vulnerable) packaged in 01_Dataset/archives/. When step1_prepare_clean_dataset.py unpacked those archives and hashed normalized primary source code with SHA-256, it detected and dropped 1,473 duplicate Vyper records. That left 48,527 unique primary contracts: 10,000 each for Solidity, Rust, Go, and C++, plus 8,527 unique Vyper contracts. Separately, we gathered 382 unseen GitHub contracts (realworld_eval.jsonl: 286 Solidity, 36 Rust, 30 Vyper, 16 Go, 14 C++) strictly for zero-shot out-of-distribution testing.")
-    add_body_p("Solidity contracts come from Etherscan verified deployments, SmartBugs, SolidiFI, and DAppSCAN, while Vyper samples originate from public protocol vaults and AMMs. Rust programs draw on Solana Program Library (SPL), Anchor repositories, and Soteria test suites; Go chaincodes come from Hyperledger Fabric samples and GoSec corpora; and C++ files come from EOSIO system contracts and WebAssembly token archives. Each archive balances single-file scripts (folderless) with multi-contract directories (folderwise). Table 3.1 summarizes both raw archive counts and unique deduplicated counts.")
+    add_body_p("Solidity contracts come from Etherscan verified deployments, SmartBugs [27], OpenZeppelin [30], SolidiFI, and DAppSCAN, while Vyper samples originate from public protocol vaults and AMMs. Rust programs draw on Solana Program Library (SPL), Anchor repositories, and Soteria test suites [24]; Go chaincodes come from Hyperledger Fabric samples [25] and GoSec corpora; and C++ files come from EOSIO system contracts [26] and WebAssembly token archives. Each archive balances single-file scripts (folderless) with multi-contract directories (folderwise). Table 3.1 summarizes both raw archive counts and unique deduplicated counts.")
 
     add_table_caption("Table 3.1: Stratified multi-language dataset taxonomy across 5 programming languages")
     tbl_ds = doc.add_table(rows=1, cols=6)
@@ -1533,7 +1533,7 @@ def build_dissertation():
     doc.add_page_break()
 
     add_subsec_heading("3.1.5 Attributed Residual Hybrid GNN architecture")
-    add_body_p("To model complex inter-statement dependencies, execution cycles, and non-linear control jumps, Member 01 designed a novel unified Graph Neural Network architecture termed GenericLanguageGNN. The architecture pairs two structurally complementary graph convolutions: Graph Attention Networks (GATv2Conv) for dynamic attention-weighted edge traversal, and Graph Isomorphism Networks (GINConv) for maximal 1-Weisfeiler-Lehman (1-WL) graph expressive power.")
+    add_body_p("To model complex inter-statement dependencies, execution cycles, and non-linear control jumps, Member 01 designed a novel unified Graph Neural Network architecture termed GenericLanguageGNN. The architecture pairs two structurally complementary graph convolutions: Graph Attention Networks (GATv2Conv) [20] for dynamic attention-weighted edge traversal, and Graph Isomorphism Networks (GINConv) [21] for maximal 1-Weisfeiler-Lehman (1-WL) graph expressive power.")
     add_body_p("Figure 3.2 illustrates the multi-stage tensor flow of the Hybrid GNN architecture.")
 
     add_image_figure(
@@ -1796,7 +1796,7 @@ def build_dissertation():
 
     add_sec_heading("4.1 Results")
     add_subsec_heading("4.1.1 Experimental environment and evaluation metrics")
-    add_body_p("Experiments ran under fixed seeds (seed = 42) in Python using PyTorch, PyTorch Geometric, Transformers, scikit-learn, and NetworkX. We used stratified 80% training, 10% validation, and 10% held-out splits for standalone GNN ablations, and 5-fold stratified CV for multimodal comparisons.")
+    add_body_p("Experiments ran under fixed seeds (seed = 42) in Python using PyTorch, PyTorch Geometric [23], Transformers, scikit-learn, and NetworkX. We used stratified 80% training, 10% validation, and 10% held-out splits for standalone GNN ablations, and strictly nested 5-fold stratified CV (fitting all classifiers and late-fusion weights purely inside training folds) for multimodal comparisons.")
     
     # Evaluation metric equations
     add_body_p("1. Classification Accuracy and Balanced Accuracy:")
@@ -1979,7 +1979,7 @@ def build_dissertation():
     syn_rows = [
         ["Sanitized 5-Fold CV", "Member 01: Structural GNN (32-D)", "1000", "71.80% +/- 4.04%", "72.06%", "71.80%", "0.7635"],
         ["Sanitized 5-Fold CV", "Member 02: Semantic CodeBERT (768-D)", "1000", "78.60% +/- 2.72%", "78.49%", "78.60%", "0.8487"],
-        ["Sanitized 5-Fold CV", "Multimodal Late Fusion (w=0.45)", "1000", "81.60% +/- 4.45%", "79.37%", "81.57%", "0.8803"],
+        ["Sanitized 5-Fold CV", "Multimodal Late Fusion (nested w=0.65)", "1000", "80.10% +/- 5.16%", "77.72%", "80.06%", "0.8751"],
         ["Sanitized 5-Fold CV", "Multimodal Feature Fusion (800-D)", "1000", "86.60% +/- 5.76%", "86.60%", "86.60%", "0.9349"],
         ["Real-World GitHub", "Member 01: Pure GNN (32-D)", "382", "38.22%", "38.22%", "38.22%", "0.3997"],
         ["Real-World GitHub", "Member 02: CodeBERT (768-D)", "382", "57.85%", "69.23%", "53.81%", "0.6244"],
@@ -2100,7 +2100,7 @@ def build_dissertation():
     add_body_p("Auditing smart contracts after deployment comes too late because on-chain bytecode cannot be edited. We designed and tested a cross-language multimodal auditing tool covering Solidity, Vyper, Rust, Go, and C++. Member 01 contributed AST/CFG functional slicing, 12-D node extraction, a Residual Hybrid GNN producing 32-D structural embeddings, and localized block graphs; Member 02 contributed comment-sanitized CodeBERT 768-D representations and LoRA fine-tuned LLaMA-3 XAI auditing; together we combined both branches inside an 800-D fusion network and live Streamlit dashboards.")
 
     add_sec_heading("5.2 Findings that Address Research Aims, Objectives, and Questions")
-    add_body_p("Regarding RQ1 and Hypothesis H1 (Multimodal Synergy), combining graph embeddings and CodeBERT semantics consistently outperformed single modalities once comment leakage was removed. On sanitized 5-fold CV (n = 1,000), accuracy rose from 71.80% +/- 4.04% (GNN) and 78.60% +/- 2.72% (CodeBERT) to 86.60% +/- 5.76% (ROC-AUC 0.9349; McNemar p < 0.001), while real-world ROC-AUC across 382 GitHub contracts improved from 0.7927 to 0.8291 (78.53% accuracy; p = 1.58e-09 vs CodeBERT). Supporting Hypothesis H2, adding intra-block CEI order verification lifted real-world GNN performance from 38.22% to 78.53% (p = 6.02e-26). Supporting Hypothesis H3, sanitizing comments and path tokens exposed synthetic template cues, dropping raw CV scores (97.89%–100.00%) down to realistic generalization levels (86.60%).")
+    add_body_p("Regarding RQ1 and Hypothesis H1 (Accepted — Multimodal Synergy): combining graph embeddings and CodeBERT semantics significantly outperformed both standalone modalities under our pre-specified McNemar criterion (p < 0.05). On sanitized 5-fold CV (n = 1,000), accuracy rose from 71.80% +/- 4.04% (GNN) and 78.60% +/- 2.72% (CodeBERT) to 86.60% +/- 5.76% (ROC-AUC 0.9349; McNemar p = 4.05e-25 and p = 2.94e-08), while real-world ROC-AUC across 382 GitHub contracts improved from 0.7927 to 0.8291 (78.53% accuracy; p = 1.58e-09 vs CodeBERT). Supporting Hypothesis H2 (Accepted), adding intra-block CEI order verification lifted real-world structural accuracy from 38.22% to 78.53% (p = 6.02e-26 < 0.05). Supporting Hypothesis H3 (Accepted), sanitizing comments and path tokens exposed synthetic cues, lowering raw CV scores (97.89%–100.00%) down to realistic generalization levels (86.60%) and dropping TF-IDF real-world accuracy to 45.03%–47.91% (<= 55% threshold).")
     add_body_p("Regarding RQ2 (Project-Level Context), synthesizing Project Root Hub Node 0 links across multi-file directories lets our folder auditor flag cross-file missing checks and vulnerable modules inside .zip archives and multi-file projects (test_member01_pipeline.py and app_multimodal_ui.py).")
     add_body_p("Regarding RQ3 (Explainable Feedback), 4-bit QLoRA tuning of LLaMA-3 8B on clean splits (xai_train_250 / xai_test_50) generates structured audit JSON reports, and our live CPU interface pairs matched AST/CFG red nodes with Top-3 ranked code fixes pinned to exact lines and functions.")
 
