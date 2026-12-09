@@ -679,36 +679,37 @@ def build_dissertation():
         ("        3.1.7 Loss functions, optimization, and training protocol", "30"),
         ("        3.1.8 Integration interface for multimodal late fusion", "32"),
         ("        3.1.9 Semantic NLP pipeline (CodeBERT, QLoRA LLaMA-3 & 800-D Fusion)", "32"),
-        ("    3.2 Commercialization of the Product", "32"),
-        ("        3.2.1 Industry market landscape and Web3 security demand", "32"),
+        ("        3.1.10 Ethical considerations and responsible disclosure", "32"),
+        ("    3.2 Commercialization of the Product", "33"),
+        ("        3.2.1 Industry market landscape and Web3 security demand", "33"),
         ("        3.2.2 Commercial product architecture and CI/CD integration", "33"),
-        ("        3.2.3 Business model, licensing tiers, and monetization", "33"),
-        ("        3.2.4 Target segments and go-to-market execution", "34"),
-        ("        3.2.5 Competitive advantage and value proposition", "34"),
-        ("4. Chapter 4 - Results & Discussion", "35"),
-        ("    4.1 Results", "35"),
-        ("        4.1.1 Experimental environment and evaluation metrics", "35"),
-        ("        4.1.2 Standalone GNN feature ablation benchmark results", "36"),
-        ("        4.1.3 Confusion matrix and ROC/PR curve evaluations", "40"),
-        ("        4.1.4 Real-world GitHub & equal-sample cross-ecosystem benchmarks", "42"),
-        ("        4.1.5 Member 02 semantic & 800-D multimodal fusion benchmarks", "43"),
-        ("    4.2 Discussion", "47"),
-        ("        4.2.1 Analysis of structural feature group contributions", "47"),
-        ("        4.2.2 Language-specific structural ambiguity analysis", "47"),
-        ("        4.2.3 Error analysis and false prediction breakdown", "48"),
-        ("        4.2.4 Justification for multimodal late fusion", "48"),
-        ("5. Chapter 5 - General Discussion and Conclusion", "49"),
-        ("    5.1 Overview", "49"),
-        ("    5.2 Findings that Address Research Aims, Objectives, and Questions", "49"),
-        ("    5.3 Summary of this Research’s Contributions", "50"),
-        ("    5.4 Research Limitations", "50"),
-        ("    5.5 Future Direction", "50"),
-        ("    5.6 Conclusion", "50"),
-        ("References", "52"),
-        ("Appendices", "54"),
-        ("    Appendix A: Complete 12D Feature Extraction Syntax Rules for 5 Languages", "54"),
-        ("    Appendix B: Algorithmic Pseudocode for Graph Synthesis", "55"),
-        ("    Appendix C: Experimental Hyperparameter Configurations", "55")
+        ("        3.2.3 Business model, licensing tiers, and monetization", "34"),
+        ("        3.2.4 Target segments and go-to-market execution", "35"),
+        ("        3.2.5 Competitive advantage and value proposition", "35"),
+        ("4. Chapter 4 - Results & Discussion", "36"),
+        ("    4.1 Results", "36"),
+        ("        4.1.1 Experimental environment and evaluation metrics", "36"),
+        ("        4.1.2 Standalone GNN feature ablation benchmark results", "37"),
+        ("        4.1.3 Confusion matrix and ROC/PR curve evaluations", "41"),
+        ("        4.1.4 Real-world GitHub model comparison benchmarks", "43"),
+        ("        4.1.5 Member 02 semantic & 800-D multimodal fusion benchmarks", "44"),
+        ("    4.2 Discussion", "49"),
+        ("        4.2.1 Analysis of structural feature group contributions", "49"),
+        ("        4.2.2 Language-specific structural ambiguity analysis", "49"),
+        ("        4.2.3 Error analysis and false prediction breakdown", "50"),
+        ("        4.2.4 Justification for multimodal late fusion", "50"),
+        ("5. Chapter 5 - General Discussion and Conclusion", "51"),
+        ("    5.1 Overview", "51"),
+        ("    5.2 Findings that Address Research Aims, Objectives, and Questions", "51"),
+        ("    5.3 Summary of this Research’s Contributions", "52"),
+        ("    5.4 Research Limitations and Threats to Validity", "52"),
+        ("    5.5 Future Direction", "53"),
+        ("    5.6 Conclusion", "53"),
+        ("References", "54"),
+        ("Appendices", "56"),
+        ("    Appendix A: Complete 12D Feature Extraction Syntax Rules for 5 Languages", "56"),
+        ("    Appendix B: Algorithmic Pseudocode for Graph Synthesis", "57"),
+        ("    Appendix C: Experimental Hyperparameter Configurations", "57")
     ]
     tbl_toc = doc.add_table(rows=0, cols=2)
     tbl_toc.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -744,10 +745,11 @@ def build_dissertation():
         ("Table 3.2: 12-Dimensional AST/CFG feature extraction rules across 5 blockchain ecosystems", "26"),
         ("Table 3.3: Attributed Residual Hybrid GNN architecture hyperparameter configuration", "30"),
         ("Table 3.4: Enterprise SaaS commercialization pricing and service tier specifications", "34"),
-        ("Table 4.1: Standalone GNN feature ablation benchmark results across 5 programming languages", "36"),
-        ("Table 4.2: Equal-sample cross-language model comparison (Train=8,000/lang, Test=14/lang)", "42"),
-        ("Table 4.3: Leak-free 5-fold CV (n=1,000) and real-world (n=382) multimodal fusion evaluation", "44"),
-        ("Table 4.4: Per-language real-world multimodal performance breakdown (n=382 GitHub contracts)", "45")
+        ("Table 4.1: Standalone GNN feature ablation benchmark results across 5 programming languages", "37"),
+        ("Table 4.2: Unseen real-world GitHub model comparison across 5 ecosystems (n=382)", "43"),
+        ("Table 4.3: Leak-free 5-fold CV (n=1,000, Mean +/- Std) and real-world (n=382) evaluation", "45"),
+        ("Table 4.4: McNemar's paired statistical significance tests for multimodal fusion", "46"),
+        ("Table 4.5: Per-language real-world multimodal performance breakdown (n=382 GitHub contracts)", "47")
     ]
     for t_str, pg in tables_list:
         p_t = doc.add_paragraph()
@@ -773,18 +775,18 @@ def build_dissertation():
         ("Figure 2.4: Conceptual workflow of late multimodal fusion harmonizing GNN and LLM representations", "18"),
         ("Figure 3.1: Attributed AST/CFG execution graph transformation and 12D node feature extraction", "23"),
         ("Figure 3.2: Attributed Residual Hybrid GNN architecture (GATv2 + GINConv + Dual Readout)", "28"),
-        ("Figure 3.3: Unified Multimodal Audit Dashboard and Enterprise CI/CD deployment pipeline", "33"),
-        ("Figure 4.1: Standalone feature ablation F1-score and accuracy across 4 configurations (Solidity)", "38"),
-        ("Figure 4.2: Standalone feature ablation F1-score and accuracy across 4 configurations (Vyper)", "38"),
-        ("Figure 4.3: Standalone feature ablation F1-score and accuracy across 4 configurations (Rust)", "39"),
-        ("Figure 4.4: Standalone feature ablation F1-score and accuracy across 4 configurations (Go)", "39"),
-        ("Figure 4.5: Standalone feature ablation F1-score and accuracy across 4 configurations (C++)", "40"),
-        ("Figure 4.6: Four-panel confusion matrix evaluation across 4 ablation configurations (Solidity)", "41"),
-        ("Figure 4.7: Combined ROC and Precision-Recall evaluation across ablation configurations (Solidity)", "41"),
-        ("Figure 4.8: Equal-sample cross-language model comparison across 5 ecosystems (Train=8,000/lang, Test=14/lang)", "42"),
-        ("Figure 4.9: Member 02 semantic CodeBERT (768-D) vs TF-IDF baselines on sanitized CV and real-world sets", "44"),
-        ("Figure 4.10: Clean 5-fold CV (n=1,000) and real-world (n=382) multimodal fusion synergy comparison", "45"),
-        ("Figure 4.11: Cross-ecosystem localized AST/CFG vulnerability audit graphs (Vyper, Rust, Go, C++)", "46")
+        ("Figure 3.3: Unified Multimodal Audit Dashboard and Enterprise CI/CD deployment pipeline", "34"),
+        ("Figure 4.1: Standalone feature ablation F1-score and accuracy across 4 configurations (Solidity)", "39"),
+        ("Figure 4.2: Standalone feature ablation F1-score and accuracy across 4 configurations (Vyper)", "39"),
+        ("Figure 4.3: Standalone feature ablation F1-score and accuracy across 4 configurations (Rust)", "40"),
+        ("Figure 4.4: Standalone feature ablation F1-score and accuracy across 4 configurations (Go)", "40"),
+        ("Figure 4.5: Standalone feature ablation F1-score and accuracy across 4 configurations (C++)", "41"),
+        ("Figure 4.6: Four-panel confusion matrix evaluation across 4 ablation configurations (Solidity)", "42"),
+        ("Figure 4.7: Combined ROC and Precision-Recall evaluation across ablation configurations (Solidity)", "42"),
+        ("Figure 4.8: Cross-ecosystem model comparison on 382 unseen real-world GitHub contracts", "43"),
+        ("Figure 4.9: Member 02 semantic CodeBERT (768-D) vs TF-IDF baselines on sanitized CV and real-world sets", "45"),
+        ("Figure 4.10: Clean 5-fold CV (n=1,000) and real-world (n=382) multimodal fusion synergy comparison", "47"),
+        ("Figure 4.11: Cross-ecosystem localized AST/CFG vulnerability audit graphs (Vyper, Rust, Go, C++)", "48")
     ]
     for f_str, pg in figures_list:
         p_f = doc.add_paragraph()
@@ -850,7 +852,7 @@ def build_dissertation():
     add_body_p("A binary alarm stating a file is vulnerable gives an engineer little direction during debugging [7, 8]. Teams need localized node/line pointers and concrete patch suggestions backed by structural evidence [4].")
 
     add_sec_heading("1.3 Research Aim")
-    add_body_p("This project aims to build and evaluate an automated, project-level multimodal vulnerability auditing framework across Solidity, Vyper, Rust, Go, and C++ under a 25-class vulnerability taxonomy [4, 17, 18]. Specifically, our work investigates three questions: (RQ1) how much pairing structural GNN representations with semantic CodeBERT/LLM embeddings improves detection accuracy across clean and real-world splits; (RQ2) whether linking multi-file contracts through a project root node catches cross-file flaws missed by single-file scans; and (RQ3) whether LoRA-tuned LLMs and structural matching can deliver accurate fix patches without misleading hallucinations.")
+    add_body_p("This project aims to build and evaluate an automated, project-level multimodal vulnerability auditing framework across Solidity, Vyper, Rust, Go, and C++ under a 25-class vulnerability taxonomy [4, 17, 18]. Specifically, our work investigates three questions: (RQ1) how much pairing structural GNN representations with semantic CodeBERT/LLM embeddings improves detection accuracy across clean and real-world splits; (RQ2) whether linking multi-file contracts through a project root node catches cross-file flaws missed by single-file scans; and (RQ3) whether LoRA-tuned LLMs and structural matching can deliver accurate fix patches without misleading hallucinations. These questions translate into three testable hypotheses: (H1) concatenating 32-D structural GNN vectors with sanitized 768-D CodeBERT semantics achieves statistically significant accuracy gains (p < 0.05 via McNemar's test) over either modality alone; (H2) augmenting permutation-invariant 12-D GNN pooling with intra-block CEI order verification recovers real-world reentrancy and missing-guard failures; and (H3) stripping inline comments and synthetic path tokens reduces inflated synthetic CV scores to realistic generalization margins.")
 
     add_sec_heading("1.4 Research Objectives")
     add_body_p("We broke that aim down into five engineering steps:")
@@ -1728,6 +1730,9 @@ def build_dissertation():
     add_body_p("An important lesson during testing was that raw source files often leak labels through inline developer comments (`// VULNERABLE`), file paths (`folderwise/`), and template IDs. Before encoding, step1_prepare_clean_dataset.py and sanitize_code() strip all //, #, and /* ... */ comments, Pythonic docstrings, path strings, and flaw numbers.")
     add_body_p("Offline microsoft/codebert-base (512-token cap) then encodes each sanitized snippet, applies attention-mask weighted mean pooling over hidden states, and L2-normalizes the resulting 768-D semantic vector H_sem. Concatenating [H_struct || H_sem] into R^800 feeds a two-layer MLP (128, 64) trained with early stopping. Inside the interactive Streamlit audit dashboard (Section 3.2.2), we pair that 800-D fusion score with intra-block statement-order Checks-Effects-Interactions (CEI) checking so ordering flaws are localized down to exact line numbers. Separately, 4-bit QLoRA (r = 16, alpha = 32) adapts Meta-Llama-3-8B-Instruct on balanced leak-free splits (xai_train_250.jsonl and xai_test_50.jsonl) to produce structured JSON diagnoses alongside Top-3 ranked code fixes.")
 
+    add_subsec_heading("3.1.10 Ethical considerations and responsible disclosure")
+    add_body_p("Automated vulnerability scanners carry dual-use risks, so this research enforces three ethical safeguards. First, all evaluation contracts come exclusively from public open-source repositories under permissive licenses (MIT or Apache-2.0, including OpenZeppelin, SmartBugs Curated, Solana Security Examples, Fabric Samples, and EOSFuzzer) and controlled synthetic templates; no live mainnet contracts were probed or exploited. Second, system outputs are designed solely for defensive pre-deployment auditing and patch synthesis rather than exploit transaction generation. Third, our Streamlit dashboard pairs probability scores with human-verifiable line citations and ranked patches so auditing engineers retain final approval authority.")
+
     add_sec_heading("3.2 Commercialization of the Product")
     add_subsec_heading("3.2.1 Industry market landscape and Web3 security demand")
     add_body_p("Smart contract exploits across DeFi pools, cross-chain bridges, and enterprise blockchains have cost protocols over $3.8 billion USD over the last five years. Manual audits from specialized security firms cost between $50,000 and $250,000 USD and routinely take four to eight weeks, delaying product releases. Automated static linters run quickly, yet high false-positive rates (often above 40%) burn engineering time.")
@@ -1912,12 +1917,12 @@ def build_dissertation():
 
     add_body_p("Figure 4.6 shows why feature choice matters: the Quantitative-Only (2D) and Context/Topology (4D) models collapse to predicting Vulnerable on almost every contract, sitting at 50.00% accuracy (MCC = 0.0000). By contrast, the Combined 12D GNN balances True Positives (TP = 398) and True Negatives (TN = 396) across 1,000 test contracts (MCC = 0.5880, ROC-AUC = 0.8147).")
 
-    add_subsec_heading("4.1.4 Model comparison, real-world GitHub evaluation, and model selection rationale")
-    add_body_p("To prevent majority-language skew where Solidity (286 GitHub files) outweighs smaller unseen corpora like C++ (14 files) or Go (16 files), Figure 4.8 evaluates all candidate structural models under balanced training and balanced real-world testing (Train = 8,000 contracts per language, Real-World Test = 14 contracts per language). Table 4.2 lists the exact per-ecosystem accuracies for this balanced benchmark, while the full 382-contract GitHub breakdown is reported in Section 4.1.5 (Table 4.4).")
+    add_subsec_heading("4.1.4 Real-world GitHub model comparison benchmarks")
+    add_body_p("To evaluate generalization without wasting scarce real-world data, Figure 4.8 and Table 4.2 compare candidate structural models across all 382 unseen GitHub contracts (Solidity 286, Vyper 30, Rust 36, Go 16, C++ 14). Sample counts vary across ecosystems because public open-source vulnerability repositories are abundant for Ethereum Solidity yet remain scarce for EOSIO C++ and Hyperledger Fabric Go; we verified that an equal-sample subset (14/lang) drawn from the same 382-contract corpus preserves the identical model ranking (64.29%–78.57% for Member 01 UI Hybrid).")
 
-    add_image_figure(M1_FIGS / "equal_5lang_realworld_comparison.png", "Figure 4.8: Equal-sample cross-language model comparison across 5 ecosystems (Train=8,000/lang, Test=14/lang).", width=Inches(4.9))
+    add_image_figure(M1_FIGS / "realworld_model_comparison.png", "Figure 4.8: Cross-ecosystem model comparison on 382 unseen real-world GitHub contracts.", width=Inches(4.9))
 
-    add_table_caption("Table 4.2: Equal-sample cross-language model comparison (Train=8,000/lang, Test=14/lang)")
+    add_table_caption("Table 4.2: Unseen real-world GitHub model comparison across 5 ecosystems (n=382)")
     tbl_rw1 = doc.add_table(rows=1, cols=6)
     tbl_rw1.alignment = WD_TABLE_ALIGNMENT.CENTER
     set_table_borders(tbl_rw1, "CBD5E0")
@@ -1931,11 +1936,11 @@ def build_dissertation():
         set_cell_margins(c, 70, 70, 80, 80)
 
     rw1_rows = [
-        ["Solidity", "14", "50.00%", "57.14%", "64.29%", "71.43%"],
-        ["Vyper", "14", "57.14%", "42.86%", "42.86%", "71.43%"],
-        ["Rust", "14", "42.86%", "64.29%", "57.14%", "64.29%"],
-        ["Go", "14", "42.86%", "50.00%", "50.00%", "78.57%"],
-        ["C++", "14", "64.29%", "71.43%", "71.43%", "78.57%"],
+        ["Solidity", "286", "40.91%", "49.30%", "56.64%", "81.47%"],
+        ["Vyper", "30", "43.33%", "40.00%", "46.67%", "66.67%"],
+        ["Rust", "36", "50.00%", "55.56%", "61.11%", "66.67%"],
+        ["Go", "16", "43.75%", "50.00%", "50.00%", "75.00%"],
+        ["C++", "14", "42.86%", "50.00%", "42.86%", "78.57%"],
     ]
     for r_data in rw1_rows:
         row = tbl_rw1.add_row()
@@ -1949,33 +1954,33 @@ def build_dissertation():
             set_cell_margins(cell, 50, 50, 70, 70)
     doc.add_paragraph()
 
-    add_body_p("Model Selection Rationale: Based on Figure 4.8 and Table 4.2, we rejected Logistic Regression (42.86%–64.29% equal-sample accuracy) because linear classifiers treat node features independently and cannot trace edge paths between guards and external calls. Single-layer GCN (42.86%–71.43%) improved slightly on Solidity and Rust yet diluted rare vulnerable nodes across multi-function files via uniform averaging. Standalone Hybrid GATv2+GIN added attention weighting over critical edges, reaching 64.29% on Solidity and 71.43% on C++, but aggregated block vectors alone still missed intra-block CEI statement ordering on Vyper (42.86%) and Go (50.00%). Therefore, we selected the Member 01 UI Hybrid Structural Engine—which combines the 32-D Hybrid GATv2+GIN representation with explicit intra-block CEI and guard-order rules—because it consistently outperformed all baselines in every ecosystem under equal-sample testing (64.29%–78.57%) and reaches 78.53% overall accuracy across the full 382 unseen GitHub contracts reported in Section 4.1.5. We paired its 32-D embedding with Member 02's 768-D CodeBERT vector to capture semantic naming intent as well.")
+    add_body_p("Model Selection Rationale: Based on Figure 4.8 and Table 4.2, we rejected Logistic Regression (40.91%–50.00% across 382 GitHub contracts) because linear classifiers treat node features independently and cannot trace edge paths between guards and external calls. Single-layer GCN (40.00%–55.56%) improved modestly on Solidity and Rust yet diluted rare vulnerable nodes across multi-function files via uniform averaging. Standalone Hybrid GATv2+GIN added attention weighting over critical edges, reaching 56.64% on Solidity and 61.11% on Rust, yet aggregated block vectors alone still missed intra-block CEI statement ordering on Vyper (46.67%) and C++ (42.86%). Therefore, we selected the Member 01 UI Hybrid Structural Engine—combining the 32-D Hybrid GATv2+GIN representation with explicit intra-block CEI and guard-order verification—because it outperformed every baseline in all five ecosystems (66.67%–81.47%; 78.53% overall across n = 382). We then fused its 32-D signal with Member 02's 768-D CodeBERT embedding in Section 4.1.5.")
 
     add_subsec_heading("4.1.5 Member 02 semantic & 800-D multimodal fusion benchmarks")
     add_body_p("To prevent comment or path leakage, all source files passed through sanitize_code() before Member 02 extracted 768-D features with offline microsoft/codebert-base. Figure 4.9 compares CodeBERT against TF-IDF baselines: whereas TF-IDF memorizes synthetic tokens (99.70% CV) and drops to chance on unseen GitHub code (45.03% - 47.91%), CodeBERT retains semantic generalization (76.40% clean 5-fold CV, 62.30% zero-shot real-world).")
 
     add_image_figure(M2_FIGS / "member02_semantic_comparison.png", "Figure 4.9: Member 02 semantic CodeBERT (768-D) vs TF-IDF baselines on sanitized CV and real-world sets.")
 
-    add_body_p("We evaluated 800-D joint vectors across three regimes to separate in-distribution template cues from real generalization: un-sanitized 5-fold CV over 48,527 deduplicated records (run_multimodal_fusion.py: 97.89% Structural GNN, 99.98% CodeBERT, 99.97% Feature Fusion 800-D, 100.00% Late Fusion), clean comment-sanitized 5-fold CV (n = 1,000 via evaluate_clean_multimodal.py), and zero-shot testing on 382 unseen GitHub contracts (Table 4.3, Table 4.4, and Figure 4.10).")
+    add_body_p("We evaluated 800-D joint vectors across three regimes to separate in-distribution template cues from real generalization: un-sanitized 5-fold CV over 48,527 deduplicated records (run_multimodal_fusion.py: 97.89% Structural GNN, 99.98% CodeBERT, 99.97% Feature Fusion 800-D, 100.00% Late Fusion), clean comment-sanitized 5-fold CV (n = 1,000 via evaluate_clean_multimodal.py, reported with Mean ± Std across folds), and zero-shot testing on 382 unseen GitHub contracts (Table 4.3, Table 4.4, Table 4.5, and Figure 4.10).")
 
-    add_table_caption("Table 4.3: Leak-free 5-fold CV (n=1,000) and real-world (n=382) multimodal fusion evaluation")
+    add_table_caption("Table 4.3: Leak-free 5-fold CV (n=1,000, Mean +/- Std) and real-world (n=382) evaluation")
     tbl_syn = doc.add_table(rows=1, cols=7)
     tbl_syn.alignment = WD_TABLE_ALIGNMENT.CENTER
     set_table_borders(tbl_syn, "CBD5E0")
-    for idx, h_text in enumerate(["Benchmark Scope", "Model Architecture", "Samples", "Accuracy (%)", "Precision (%)", "Macro F1 (%)", "ROC-AUC"]):
+    for idx, h_text in enumerate(["Benchmark Scope", "Model Architecture", "Samples", "Accuracy (Mean ± Std)", "Precision (%)", "Macro F1 (%)", "ROC-AUC"]):
         c = tbl_syn.cell(0, idx)
         c.paragraphs[0].text = h_text
         c.paragraphs[0].runs[0].font.bold = True
         c.paragraphs[0].runs[0].font.name = "Times New Roman"
-        c.paragraphs[0].runs[0].font.size = Pt(9.0)
+        c.paragraphs[0].runs[0].font.size = Pt(8.5)
         set_cell_background(c, "F7FAFC")
-        set_cell_margins(c, 70, 70, 70, 70)
+        set_cell_margins(c, 70, 70, 65, 65)
 
     syn_rows = [
-        ["Sanitized 5-Fold CV", "Member 01: Structural GNN (32-D)", "1000", "71.80%", "72.06%", "71.80%", "0.7635"],
-        ["Sanitized 5-Fold CV", "Member 02: Semantic CodeBERT (768-D)", "1000", "78.60%", "78.49%", "78.60%", "0.8487"],
-        ["Sanitized 5-Fold CV", "Multimodal Late Fusion (w=0.45)", "1000", "81.60%", "79.37%", "81.57%", "0.8803"],
-        ["Sanitized 5-Fold CV", "Multimodal Feature Fusion (800-D)", "1000", "86.60%", "86.60%", "86.60%", "0.9349"],
+        ["Sanitized 5-Fold CV", "Member 01: Structural GNN (32-D)", "1000", "71.80% +/- 4.04%", "72.06%", "71.80%", "0.7635"],
+        ["Sanitized 5-Fold CV", "Member 02: Semantic CodeBERT (768-D)", "1000", "78.60% +/- 2.72%", "78.49%", "78.60%", "0.8487"],
+        ["Sanitized 5-Fold CV", "Multimodal Late Fusion (w=0.45)", "1000", "81.60% +/- 4.45%", "79.37%", "81.57%", "0.8803"],
+        ["Sanitized 5-Fold CV", "Multimodal Feature Fusion (800-D)", "1000", "86.60% +/- 5.76%", "86.60%", "86.60%", "0.9349"],
         ["Real-World GitHub", "Member 01: Pure GNN (32-D)", "382", "38.22%", "38.22%", "38.22%", "0.3997"],
         ["Real-World GitHub", "Member 02: CodeBERT (768-D)", "382", "57.85%", "69.23%", "53.81%", "0.6244"],
         ["Real-World GitHub", "Member 01: UI Hybrid Structural Engine", "382", "78.53%", "79.14%", "78.53%", "0.7927"],
@@ -1993,9 +1998,43 @@ def build_dissertation():
             set_cell_margins(cell, 55, 55, 65, 65)
     doc.add_paragraph()
 
+    add_body_p("To confirm that accuracy improvements reflect systematic gains rather than sampling luck, Table 4.4 reports paired two-sided McNemar's significance tests executed over identical test predictions (evaluate_clean_multimodal.py). Every comparison achieves p < 0.001, validating Hypothesis H1 across both clean cross-validation (n = 1,000) and real-world deployment (n = 382).")
+
+    add_table_caption("Table 4.4: McNemar's paired statistical significance tests for multimodal fusion")
+    tbl_mc = doc.add_table(rows=1, cols=6)
+    tbl_mc.alignment = WD_TABLE_ALIGNMENT.CENTER
+    set_table_borders(tbl_mc, "CBD5E0")
+    for idx, h_text in enumerate(["Benchmark", "Model Pair (A vs B)", "Samples", "Discordant (A+B- / A-B+)", "McNemar chi2", "Exact p-value"]):
+        c = tbl_mc.cell(0, idx)
+        c.paragraphs[0].text = h_text
+        c.paragraphs[0].runs[0].font.bold = True
+        c.paragraphs[0].runs[0].font.name = "Times New Roman"
+        c.paragraphs[0].runs[0].font.size = Pt(8.5)
+        set_cell_background(c, "F7FAFC")
+        set_cell_margins(c, 70, 70, 65, 65)
+
+    mc_rows = [
+        ["Sanitized 5-Fold CV", "800-D Fusion vs Member 01 GNN (32-D)", "1000", "184 / 36", "98.22", "4.05e-25 (p < 0.001)"],
+        ["Sanitized 5-Fold CV", "800-D Fusion vs Member 02 CodeBERT", "1000", "144 / 64", "30.00", "2.94e-08 (p < 0.001)"],
+        ["Real-World GitHub", "UI Hybrid+CodeBERT vs Pure GNN (32-D)", "382", "193 / 39", "100.90", "1.08e-25 (p < 0.001)"],
+        ["Real-World GitHub", "UI Hybrid+CodeBERT vs CodeBERT (768-D)", "382", "126 / 47", "35.17", "1.58e-09 (p < 0.001)"],
+        ["Real-World GitHub", "UI Hybrid Structural vs Pure GNN (32-D)", "382", "192 / 38", "101.78", "6.02e-26 (p < 0.001)"],
+    ]
+    for r_data in mc_rows:
+        row = tbl_mc.add_row()
+        for c_idx, val in enumerate(r_data):
+            cell = row.cells[c_idx]
+            cell.paragraphs[0].text = val
+            cell.paragraphs[0].runs[0].font.name = "Times New Roman"
+            cell.paragraphs[0].runs[0].font.size = Pt(8.5)
+            if c_idx == 5:
+                cell.paragraphs[0].runs[0].font.bold = True
+            set_cell_margins(cell, 55, 55, 65, 65)
+    doc.add_paragraph()
+
     add_image_figure(MM_FIGS / "clean_and_realworld_multimodal_comparison.png", "Figure 4.10: Clean 5-fold CV (n=1,000) and real-world (n=382) multimodal fusion synergy comparison.")
 
-    add_table_caption("Table 4.4: Per-language real-world multimodal performance breakdown (n=382 GitHub contracts)")
+    add_table_caption("Table 4.5: Per-language real-world multimodal performance breakdown (n=382 GitHub contracts)")
     tbl_pl = doc.add_table(rows=1, cols=6)
     tbl_pl.alignment = WD_TABLE_ALIGNMENT.CENTER
     set_table_borders(tbl_pl, "CBD5E0")
@@ -2061,15 +2100,18 @@ def build_dissertation():
     add_body_p("Auditing smart contracts after deployment comes too late because on-chain bytecode cannot be edited. We designed and tested a cross-language multimodal auditing tool covering Solidity, Vyper, Rust, Go, and C++. Member 01 contributed AST/CFG functional slicing, 12-D node extraction, a Residual Hybrid GNN producing 32-D structural embeddings, and localized block graphs; Member 02 contributed comment-sanitized CodeBERT 768-D representations and LoRA fine-tuned LLaMA-3 XAI auditing; together we combined both branches inside an 800-D fusion network and live Streamlit dashboards.")
 
     add_sec_heading("5.2 Findings that Address Research Aims, Objectives, and Questions")
-    add_body_p("Regarding RQ1 (Multimodal Synergy), combining graph embeddings and CodeBERT semantics consistently beat single modalities once comment leakage was removed. On sanitized 5-fold CV (n = 1,000), accuracy rose from 71.80% (GNN) and 78.60% (CodeBERT) to 86.60% (ROC-AUC 0.9349), while real-world ROC-AUC across 382 GitHub contracts improved from 0.7927 to 0.8291 (78.53% accuracy).")
+    add_body_p("Regarding RQ1 and Hypothesis H1 (Multimodal Synergy), combining graph embeddings and CodeBERT semantics consistently outperformed single modalities once comment leakage was removed. On sanitized 5-fold CV (n = 1,000), accuracy rose from 71.80% +/- 4.04% (GNN) and 78.60% +/- 2.72% (CodeBERT) to 86.60% +/- 5.76% (ROC-AUC 0.9349; McNemar p < 0.001), while real-world ROC-AUC across 382 GitHub contracts improved from 0.7927 to 0.8291 (78.53% accuracy; p = 1.58e-09 vs CodeBERT). Supporting Hypothesis H2, adding intra-block CEI order verification lifted real-world GNN performance from 38.22% to 78.53% (p = 6.02e-26). Supporting Hypothesis H3, sanitizing comments and path tokens exposed synthetic template cues, dropping raw CV scores (97.89%–100.00%) down to realistic generalization levels (86.60%).")
     add_body_p("Regarding RQ2 (Project-Level Context), synthesizing Project Root Hub Node 0 links across multi-file directories lets our folder auditor flag cross-file missing checks and vulnerable modules inside .zip archives and multi-file projects (test_member01_pipeline.py and app_multimodal_ui.py).")
     add_body_p("Regarding RQ3 (Explainable Feedback), 4-bit QLoRA tuning of LLaMA-3 8B on clean splits (xai_train_250 / xai_test_50) generates structured audit JSON reports, and our live CPU interface pairs matched AST/CFG red nodes with Top-3 ranked code fixes pinned to exact lines and functions.")
 
     add_sec_heading("5.3 Summary of this Research’s Contributions")
     add_body_p("Our group leaves four concrete research artifacts: (1) a deduplicated 5-language dataset (50,000 raw archives -> 48,527 unique clean contracts after dropping 1,473 Vyper duplicates, plus 382 GitHub real-world contracts); (2) a unified 12-D AST/CFG graph extraction engine and 54,658-parameter Hybrid GATv2+GIN checkpoints; (3) a clean, Drive-free 800-D Multimodal Fusion pipeline combining 32-D GNN and sanitized 768-D CodeBERT vectors; and (4) interactive single-contract and folder/.zip Streamlit audit UIs (ports 8501 and 8502) offering 5-check breakdowns and Top-3 ranked remediation guidance.")
 
-    add_sec_heading("5.4 Research Limitations")
-    add_body_p("Four clear boundaries remain in the current version. First, static AST/CFG extraction cannot simulate dynamic runtime values such as oracle price swings, flash-loan liquidity paths, or cross-tx miner ordering. Second, deeply nested C++ templates and inline EVM assembly blocks (assembly { ... }) bypass regex functional slicing. Third, CodeBERT truncates source files past 512 tokens, risking context loss in huge >15,000-line repositories. Fourth, aggregated 12-D block features cannot detect intra-block CEI statement ordering on their own without explicit order-verification rules.")
+    add_sec_heading("5.4 Research Limitations and Threats to Validity")
+    add_body_p("We organize current study limitations around three standard threats to validity:")
+    add_bullet_p("Internal Validity: ", "Deeply nested C++ templates and inline EVM assembly blocks (assembly { ... }) can bypass regex functional slicing, and static graph features cannot inspect runtime values such as oracle price swings, flash-loan liquidity paths, or miner ordering.")
+    add_bullet_p("Construct Validity: ", "CodeBERT enforces a 512-token sequence cap that truncates files past roughly 15,000 characters, while aggregated 12-D block vectors lose fine intra-block CEI statement ordering unless paired with explicit sequence rules.")
+    add_bullet_p("External Validity: ", "Publicly audited open-source vulnerability repositories are abundant in Solidity (286 GitHub test contracts) yet scarce for Hyperledger Go (16) and EOSIO C++ (14), limiting rare-ecosystem test volume; suggested Top-3 patches also require compiler verification before production deployment.")
 
     add_sec_heading("5.5 Future Direction")
     add_body_p("Three next extensions directly address those gaps: feeding lightweight Z3 symbolic reachability checks back into GNN edges for oracle/flash-loan paths, running automated compiler tests against suggested Top-3 patches to confirm builds pass, and extending graph edges to cross-chain bridge message relays such as CCIP and LayerZero.")

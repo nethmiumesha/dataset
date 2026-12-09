@@ -37,17 +37,20 @@ research/
 │   ├── test_member02_pipeline.py            # Automated Member 02 local verification suite
 │   └── README.md
 ├── 04_Multimodal_Fusion/                    # Shared Cross-Modal Integration, Synergy Benchmarks & End-to-End Demo
-│   ├── benchmarks/                          # multimodal_local_5fold_*.csv & cross_language_multimodal_synergy_summary.csv
+│   ├── benchmarks/                          # statistical_significance_tests.csv, clean_sanitized_multimodal_summary.csv, realworld_*.csv
 │   ├── scripts/                             # colab_cell06_gnn_fusion_replacement.py
 │   ├── demo/                                # manual_test_contracts_and_llama3_colab.py
-│   ├── output_figures/                      # multimodal_local_5fold_comparison.png & multimodal_synergy_comparison.png
+│   ├── output_figures/                      # clean_and_realworld_multimodal_comparison.png
 │   ├── app_multimodal_ui.py                 # Unified Multimodal Audit UI (Single File & Folder/.zip, port 8502)
-│   ├── evaluate_clean_multimodal.py         # Leak-free sanitized 5-fold CV (n=1,000) & real-world (n=382) fusion evaluator
+│   ├── evaluate_clean_multimodal.py         # Leak-free sanitized 5-fold CV (n=1,000), McNemar tests & real-world (n=382)
 │   ├── run_multimodal_fusion.py             # Local 5-fold Multimodal Fusion runner (no Google Drive)
 │   └── README_MEMBER02_INSTRUCTIONS.md
+└── 05_Thesis_and_Official_Guidelines/       # Final Dissertation DOCX/PDF, Figures, Templates & Build Scripts
+    ├── compilation_scripts/                 # build_full_dissertation.py
+    └── thesis_drafts/                       # Dissertation_Complete_Chapters_1_to_5_Group06_FINAL.docx / .pdf
 ```
 
-> **Note:** Private academic deliverables (`00_Proposal/`, `05_Thesis_and_Official_Guidelines/`, `methodology_documents/`, `*.docx`, `*.pdf`) and oversized `>50–475 MB` binary weights/caches (`codebert_base/`, `adapter_model.safetensors`, `contracts_50k.jsonl`, 50k `.npy` matrices) are intentionally excluded via `.gitignore`. All excluded 50k artifacts can be rebuilt locally from `01_Dataset/archives/*.zip` using `step1`–`step3`.
+> **Reproducibility Note:** The complete thesis (`Dissertation_Complete_Chapters_1_to_5_Group06_FINAL.docx` and `.pdf`), source scripts, small sanitized embeddings (`n=1,000` & `n=382`), and CSV benchmarks are included directly in this repository. Only oversized `>50–475 MB` binary weights/caches (`codebert_base/`, `adapter_model.safetensors`, `contracts_50k.jsonl`, 50k `.npy` matrices) are excluded via `.gitignore` and can be rebuilt deterministically from `01_Dataset/archives/*.zip` using `step1`–`step3`.
 
 ---
 
@@ -150,8 +153,8 @@ To avoid conflating in-distribution synthetic memorization with true out-of-dist
 | Evaluation Regime | Scope & Sample Size | Member 01 (Structure) | Member 02 (CodeBERT 768-D) | Multimodal Fusion | Key Scientific Takeaway |
 |---|---|:---:|:---:|:---:|---|
 | **1. Raw Un-sanitized 5-Fold CV** (`run_multimodal_fusion.py`) | `48,527` deduplicated synthetic corpus (un-stripped comments/idioms) | `97.73%` (AUC `0.9966`) | `99.90%` (AUC `1.000`) | `99.97%` (`800-D` Feature) / `99.99%` (Late) | Reflects synthetic template separation; does **not** prove unseen real-world generalization due to comment/template cues. |
-| **2. Leak-Free Comment-Sanitized 5-Fold CV** (`evaluate_clean_multimodal.py`) | `n = 1,000` (`200/lang`), comments & hints stripped (`sanitize_code`) | `71.80%` (AUC `0.7635`) | `78.60%` (AUC `0.8487`) | **`86.60%`** (AUC **`0.9349`**) | True cross-modal synergy: **`+14.80%` over GNN** and **`+8.00%` over CodeBERT** when superficial text hints are removed. |
-| **3. Zero-Shot Unseen Real-World GitHub** (`evaluate_realworld_comparison.py` + `evaluate_clean_multimodal.py`) | `n = 382` (`286` Sol, `36` Rust, `30` Vy, `16` Go, `14` C++) | `38.22%` (Pure GNN) / **`78.53%`** (UI Hybrid Engine) | `57.85%` (joint MLP) / `62.30%` (per-lang real-world eval) | **`78.53%`** (Recall `79.06%`, AUC **`0.8291`**) | Pure `32-D` GNN struggles on unseen real-world idioms; combining statement-order CEI rules + CodeBERT boosts AUC to `0.8291`. |
+| **2. Leak-Free Comment-Sanitized 5-Fold CV** (`evaluate_clean_multimodal.py`) | `n = 1,000` (`200/lang`), comments & hints stripped (`sanitize_code`) | `71.80% ± 4.04%` (AUC `0.7635`) | `78.60% ± 2.72%` (AUC `0.8487`) | **`86.60% ± 5.76%`** (AUC **`0.9349`**) | True cross-modal synergy (`p = 4.05e-25` vs GNN; `p = 2.94e-08` vs CodeBERT via McNemar's test). |
+| **3. Zero-Shot Unseen Real-World GitHub** (`evaluate_realworld_comparison.py` + `evaluate_clean_multimodal.py`) | `n = 382` (`286` Sol, `36` Rust, `30` Vy, `16` Go, `14` C++) | `38.22%` (Pure GNN) / **`78.53%`** (UI Hybrid Engine) | `57.85%` (joint MLP) / `62.30%` (per-lang real-world eval) | **`78.53%`** (Recall `79.06%`, AUC **`0.8291`**) | Pairing CEI rules + CodeBERT yields statistically significant gains (`p = 1.08e-25` vs Pure GNN; `p = 1.58e-09` vs CodeBERT). |
 
 #### Known Technical Boundaries & Subtle Edge Cases
 1. **Why Member 01 Standalone GNN Ablation Plateaus at `78.60%–82.60%` (Subtle CEI Ordering):** The `12-D` node feature schema aggregates security indicators per function block (`F4=1` for external call hook, `F5=1` for guard, `F7=1` for state write) without encoding exact intra-block statement ordering. Thus, subtle Checks-Effects-Interactions (CEI) bugs—where `require()` exists, `.call()` executes, and `balances[msg.sender] -= amount` follows **after** `.call()` inside the same block—produce identical `12-D` vectors to safe CEI functions. Our **UI Hybrid Structural Engine** resolves intra-block CEI order explicitly, lifting unseen real-world accuracy from `38.22%` to `78.53%`.
@@ -173,11 +176,16 @@ python 03_Member_02_Semantic_CodeBERT_LLaMA3/scripts/step2_extract_genuine_gnn.p
 python 03_Member_02_Semantic_CodeBERT_LLaMA3/scripts/step3_extract_semantic_codebert.py
 python 03_Member_02_Semantic_CodeBERT_LLaMA3/test_member02_pipeline.py
 ```
-3. **Run Multimodal Fusion & Unified Audit UI locally:**
+3. **Run Multimodal Fusion, Real-World Benchmarks & Statistical Tests locally:**
 ```bash
+python 02_Member_01_Structural_GNN/training_scripts/evaluate_realworld_comparison.py
 python 04_Multimodal_Fusion/evaluate_clean_multimodal.py
 python 04_Multimodal_Fusion/run_multimodal_fusion.py
 python -m streamlit run 04_Multimodal_Fusion/app_multimodal_ui.py --server.port 8502
+```
+4. **Recompile Final Thesis Dissertation (DOCX):**
+```bash
+python 05_Thesis_and_Official_Guidelines/compilation_scripts/build_full_dissertation.py
 ```
 
 ---

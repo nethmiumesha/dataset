@@ -15,6 +15,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from scipy.stats import binomtest, chi2
 from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score, roc_auc_score
 from sklearn.model_selection import StratifiedKFold
 from sklearn.neural_network import MLPClassifier
@@ -79,18 +80,28 @@ def main():
     # 1. Clean 5-Fold Stratified CV on 1,000 sanitized contracts
     skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
     oof_g, oof_s, oof_800 = np.zeros(len(y_clean)), np.zeros(len(y_clean)), np.zeros(len(y_clean))
+    fold_accs = {"gnn": [], "cb": [], "f800": [], "late": []}
     for fold, (tr, va) in enumerate(skf.split(X800_clean, y_clean), 1):
-        oof_g[va] = make_mlp(42 + fold).fit(Xg_clean[tr], y_clean[tr]).predict_proba(Xg_clean[va])[:, 1]
-        oof_s[va] = make_mlp(142 + fold).fit(Xs_clean[tr], y_clean[tr]).predict_proba(Xs_clean[va])[:, 1]
-        oof_800[va] = make_mlp(242 + fold).fit(X800_clean[tr], y_clean[tr]).predict_proba(X800_clean[va])[:, 1]
+        pg = make_mlp(42 + fold).fit(Xg_clean[tr], y_clean[tr]).predict_proba(Xg_clean[va])[:, 1]
+        ps = make_mlp(142 + fold).fit(Xs_clean[tr], y_clean[tr]).predict_proba(Xs_clean[va])[:, 1]
+        p8 = make_mlp(242 + fold).fit(X800_clean[tr], y_clean[tr]).predict_proba(X800_clean[va])[:, 1]
+        oof_g[va], oof_s[va], oof_800[va] = pg, ps, p8
+        fold_accs["gnn"].append(accuracy_score(y_clean[va], pg >= 0.5) * 100.0)
+        fold_accs["cb"].append(accuracy_score(y_clean[va], ps >= 0.5) * 100.0)
+        fold_accs["f800"].append(accuracy_score(y_clean[va], p8 >= 0.5) * 100.0)
     w_cv = max(np.linspace(0.30, 0.70, 41), key=lambda w: accuracy_score(y_clean, (w * oof_s + (1 - w) * oof_g) >= 0.5))
     oof_late = w_cv * oof_s + (1 - w_cv) * oof_g
+    for _, va in skf.split(X800_clean, y_clean):
+        fold_accs["late"].append(accuracy_score(y_clean[va], oof_late[va] >= 0.5) * 100.0)
+
+    def _std_str(vals):
+        return f"{np.mean(vals):.2f}% +/- {np.std(vals, ddof=1):.2f}%"
 
     clean_summary = pd.DataFrame([
-        metrics_row(y_clean, oof_g, {"Scope": "ALL (5-Fold Sanitized)", "Model": "Member 01: Structural GNN (32-D)"}),
-        metrics_row(y_clean, oof_s, {"Scope": "ALL (5-Fold Sanitized)", "Model": "Member 02: Semantic CodeBERT (768-D)"}),
-        metrics_row(y_clean, oof_800, {"Scope": "ALL (5-Fold Sanitized)", "Model": "Multimodal Feature Fusion (800-D)"}),
-        metrics_row(y_clean, oof_late, {"Scope": "ALL (5-Fold Sanitized)", "Model": f"Multimodal Late Fusion (w={w_cv:.2f})"}),
+        metrics_row(y_clean, oof_g, {"Scope": "ALL (5-Fold Sanitized)", "Model": "Member 01: Structural GNN (32-D)", "5-Fold Mean +/- Std": _std_str(fold_accs["gnn"])}),
+        metrics_row(y_clean, oof_s, {"Scope": "ALL (5-Fold Sanitized)", "Model": "Member 02: Semantic CodeBERT (768-D)", "5-Fold Mean +/- Std": _std_str(fold_accs["cb"])}),
+        metrics_row(y_clean, oof_800, {"Scope": "ALL (5-Fold Sanitized)", "Model": "Multimodal Feature Fusion (800-D)", "5-Fold Mean +/- Std": _std_str(fold_accs["f800"])}),
+        metrics_row(y_clean, oof_late, {"Scope": "ALL (5-Fold Sanitized)", "Model": f"Multimodal Late Fusion (w={w_cv:.2f})", "5-Fold Mean +/- Std": _std_str(fold_accs["late"])}),
     ])
 
     # 2. Real-World Zero-Shot Fusion (Trained on 1,000 sanitized -> Evaluated on 382 Real-World)
@@ -127,6 +138,33 @@ def main():
     clean_summary.to_csv(BENCH_OUT / "clean_sanitized_multimodal_summary.csv", index=False)
     rw_summary.to_csv(BENCH_OUT / "realworld_multimodal_summary.csv", index=False)
     df_rw_lang.to_csv(BENCH_OUT / "realworld_multimodal_per_language.csv", index=False)
+
+    # 3. McNemar's Paired Statistical Significance Tests
+    def _mcnemar_row(scope, comparison, yt, pr_a, pr_b):
+        ca = (pr_a >= 0.5) == (yt == 1)
+        cb = (pr_b >= 0.5) == (yt == 1)
+        n10 = int(np.sum(ca & (~cb)))  # Proposed right, Baseline wrong
+        n01 = int(np.sum((~ca) & cb))  # Proposed wrong, Baseline right
+        n = n10 + n01
+        chi2_cc = ((abs(n10 - n01) - 1) ** 2) / n if n > 0 else 0.0
+        p_chi2 = float(1.0 - chi2.cdf(chi2_cc, df=1)) if n > 0 else 1.0
+        p_exact = float(binomtest(min(n10, n01), n, 0.5, alternative="two-sided").pvalue) if n > 0 else 1.0
+        return {
+            "Benchmark": scope, "Comparison (A vs B)": comparison,
+            "Samples": int(len(yt)), "A+_B- (n10)": n10, "A-_B+ (n01)": n01,
+            "McNemar chi2": round(chi2_cc, 4),
+            "p-value (chi2)": f"{p_chi2:.4e}", "p-value (exact)": f"{p_exact:.4e}",
+            "Significant (p<0.05)": "Yes" if p_exact < 0.05 else "No",
+        }
+
+    stats_df = pd.DataFrame([
+        _mcnemar_row("Sanitized 5-Fold CV", "800-D Fusion vs Member 01 GNN (32-D)", y_clean, oof_800, oof_g),
+        _mcnemar_row("Sanitized 5-Fold CV", "800-D Fusion vs Member 02 CodeBERT (768-D)", y_clean, oof_800, oof_s),
+        _mcnemar_row("Real-World GitHub", "Fusion (UI Hybrid + CodeBERT) vs Pure GNN (32-D)", y_real, p_rw_late_hybrid, p_rw_g),
+        _mcnemar_row("Real-World GitHub", "Fusion (UI Hybrid + CodeBERT) vs CodeBERT (768-D)", y_real, p_rw_late_hybrid, p_rw_s),
+        _mcnemar_row("Real-World GitHub", "UI Hybrid Structural vs Pure GNN (32-D)", y_real, p_ui_real, p_rw_g),
+    ])
+    stats_df.to_csv(BENCH_OUT / "statistical_significance_tests.csv", index=False)
 
     # Chart comparing Member 01 vs Member 02 vs Multimodal on Clean & Real-World
     fig, axes = plt.subplots(1, 2, figsize=(12.5, 4.8))
@@ -165,6 +203,8 @@ def main():
     print(clean_summary.to_string(index=False))
     print("\n=== 2. REAL-WORLD ZERO-SHOT MULTIMODAL COMPARISON (n=382) ===")
     print(rw_summary.to_string(index=False))
+    print("\n=== 3. MCNEMAR PAIRED STATISTICAL SIGNIFICANCE TESTS ===")
+    print(stats_df.to_string(index=False))
 
 
 if __name__ == "__main__":
