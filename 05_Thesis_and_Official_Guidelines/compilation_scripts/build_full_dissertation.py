@@ -293,12 +293,14 @@ def build_dissertation():
         run.font.bold = bold
         return p
 
-    def add_chapter_heading(text):
+    def add_chapter_heading(text, new_page=False):
         p = doc.add_paragraph(style='Heading 1')
         p.paragraph_format.line_spacing = 1.5
         p.paragraph_format.space_before = Pt(18)
         p.paragraph_format.space_after = Pt(12)
         p.paragraph_format.keep_with_next = True
+        if new_page:
+            p.paragraph_format.page_break_before = True
         run = p.add_run(text.upper())
         run.font.name = 'Times New Roman'
         run.font.size = Pt(14)
@@ -512,25 +514,31 @@ def build_dissertation():
             cell.paragraphs[0].runs[0].font.size = Pt(10)
             set_cell_margins(cell, 80, 80, 100, 100)
 
-    for _ in range(2): doc.add_paragraph()
+    for _ in range(1): doc.add_paragraph()
     add_body_p("The above candidates are carrying out research for the undergraduate Dissertation under my supervision.")
-    doc.add_paragraph()
 
     tbl_sup = doc.add_table(rows=2, cols=2)
     tbl_sup.alignment = WD_TABLE_ALIGNMENT.CENTER
     for r in tbl_sup.rows:
         for c in r.cells:
             c.width = Inches(3.0)
+            set_cell_margins(c, 30, 30, 60, 60)
     
     c00 = tbl_sup.cell(0, 0).paragraphs[0]
+    c00.paragraph_format.space_after = Pt(2)
+    c00.paragraph_format.line_spacing = 1.05
     c00.add_run("....................................................\nMs. Akila Brahmana,\nLecturer (Probationary),\nDepartment of ICT, Faculty of Technology,\nUniversity of Ruhuna, Sri Lanka.").font.name = "Times New Roman"
     c01 = tbl_sup.cell(0, 1).paragraphs[0]
+    c01.paragraph_format.space_after = Pt(2)
     c01.add_run("...............................\nDate").font.name = "Times New Roman"
     
     c10 = tbl_sup.cell(1, 0).paragraphs[0]
-    c10.add_run("\n....................................................\nDr. H.M. Chandana Pushpakumara,\nHead of the Department,\nDepartment of ICT, Faculty of Technology,\nUniversity of Ruhuna, Sri Lanka.").font.name = "Times New Roman"
+    c10.paragraph_format.space_after = Pt(2)
+    c10.paragraph_format.line_spacing = 1.05
+    c10.add_run("....................................................\nDr. H.M. Chandana Pushpakumara,\nHead of the Department,\nDepartment of ICT, Faculty of Technology,\nUniversity of Ruhuna, Sri Lanka.").font.name = "Times New Roman"
     c11 = tbl_sup.cell(1, 1).paragraphs[0]
-    c11.add_run("\n...............................\nDate").font.name = "Times New Roman"
+    c11.paragraph_format.space_after = Pt(2)
+    c11.add_run("...............................\nDate").font.name = "Times New Roman"
     doc.add_page_break()
 
     # 2. Abstract (Guideline: Single line spacing, <=300 words, TNR 11 pt Light)
@@ -631,13 +639,13 @@ def build_dissertation():
     add_sec_heading("Table of Contents")
     toc_items = [
         ("Declaration, Copyright Statement and Statement of the Supervisor", "ii"),
-        ("Abstract", "iv"),
-        ("Acknowledgements", "v"),
-        ("List of Publications", "vi"),
-        ("List of Names or Abbreviations", "vii"),
-        ("Table of Contents", "ix"),
-        ("List of Tables", "xi"),
-        ("List of Figures", "xii"),
+        ("Abstract", "iii"),
+        ("Acknowledgements", "iv"),
+        ("List of Publications", "v"),
+        ("List of Names or Abbreviations", "vi"),
+        ("Table of Contents", "viii"),
+        ("List of Tables", "x"),
+        ("List of Figures", "xi"),
         ("1. Chapter 1 - Introduction", "1"),
         ("    1.1 Background", "2"),
         ("    1.2 Research Gap", "3"),
@@ -647,11 +655,11 @@ def build_dissertation():
         ("        1.2.4 Opaque classifications and lack of actionable developer feedback", "3"),
         ("    1.3 Research Aim", "3"),
         ("    1.4 Research Objectives", "4"),
-        ("    1.5 Research Methodology", "4"),
+        ("    1.5 Research Methodology", "5"),
         ("        1.5.1 Multi-language data collection and consensus labelling", "5"),
         ("        1.5.2 Structural pipeline: execution slicing and Residual Hybrid GNN", "6"),
         ("        1.5.3 Semantic pipeline: polyglot LLM and parameter-efficient fine-tuning", "7"),
-        ("        1.5.4 Multimodal late fusion, classification, and explanation generation", "7"),
+        ("        1.5.4 Multimodal late fusion, classification, and explanation generation", "8"),
         ("    1.6 Thesis Structure", "8"),
         ("2. Chapter 2 - Literature Review", "10"),
         ("    2.1 Smart Contract Security and Heterogeneous Blockchain Architectures", "10"),
@@ -660,56 +668,56 @@ def build_dissertation():
         ("        2.1.3 Enterprise permissioned ledgers: Hyperledger Fabric and Go", "11"),
         ("        2.1.4 WebAssembly-driven engines: EOSIO and C++", "11"),
         ("    2.2 Classical Rule-Based Static Analysis and Symbolic Execution", "11"),
-        ("    2.3 Deep Learning and Sequence-Based Models in Code Intelligence", "14"),
-        ("    2.4 Graph Neural Networks for Program Structural Modeling", "14"),
-        ("        2.4.1 Graph representations of code: AST, CFG, and PDG", "14"),
+        ("    2.3 Deep Learning and Sequence-Based Models in Code Intelligence", "13"),
+        ("    2.4 Graph Neural Networks for Program Structural Modeling", "13"),
+        ("        2.4.1 Graph representations of code: AST, CFG, and PDG", "13"),
         ("        2.4.2 Message passing and structural expressiveness (GAT & GIN)", "14"),
-        ("    2.5 Large Language Models and Parameter-Efficient Adaptation", "17"),
-        ("    2.6 Explainable Artificial Intelligence (XAI) in Vulnerability Auditing", "17"),
-        ("    2.7 Multimodal Fusion and Cross-Language Security Analysis", "17"),
-        ("    2.8 Critical Summary and Research Gaps", "19"),
-        ("3. Chapter 3 - Methodology", "22"),
-        ("    3.1 Methodology including the system diagram", "22"),
-        ("        3.1.1 Structural analysis framework and system workflow", "22"),
-        ("        3.1.2 Curated multi-language benchmark collection", "23"),
-        ("        3.1.3 Functional execution slicing and AST/CFG synthesis", "25"),
-        ("        3.1.4 Unified 12-dimensional (12D) feature extraction engine", "25"),
-        ("        3.1.5 Attributed Residual Hybrid GNN architecture", "28"),
-        ("        3.1.6 Latent 32-D structural embedding generation", "30"),
-        ("        3.1.7 Loss functions, optimization, and training protocol", "30"),
-        ("        3.1.8 Integration interface for multimodal late fusion", "32"),
-        ("        3.1.9 Semantic NLP pipeline (CodeBERT, QLoRA LLaMA-3 & 800-D Fusion)", "32"),
-        ("        3.1.10 Ethical considerations and responsible disclosure", "32"),
-        ("    3.2 Commercialization of the Product", "33"),
-        ("        3.2.1 Industry market landscape and Web3 security demand", "33"),
-        ("        3.2.2 Commercial product architecture and CI/CD integration", "33"),
-        ("        3.2.3 Business model, licensing tiers, and monetization", "34"),
-        ("        3.2.4 Target segments and go-to-market execution", "35"),
-        ("        3.2.5 Competitive advantage and value proposition", "35"),
-        ("4. Chapter 4 - Results & Discussion", "36"),
-        ("    4.1 Results", "36"),
-        ("        4.1.1 Experimental environment and evaluation metrics", "36"),
-        ("        4.1.2 Standalone GNN feature ablation benchmark results", "37"),
-        ("        4.1.3 Confusion matrix and ROC/PR curve evaluations", "41"),
-        ("        4.1.4 Real-world GitHub model comparison benchmarks", "43"),
-        ("        4.1.5 Member 02 semantic & 800-D multimodal fusion benchmarks", "44"),
-        ("    4.2 Discussion", "49"),
-        ("        4.2.1 Analysis of structural feature group contributions", "49"),
-        ("        4.2.2 Language-specific structural ambiguity analysis", "49"),
-        ("        4.2.3 Error analysis and false prediction breakdown", "50"),
-        ("        4.2.4 Justification for multimodal late fusion", "50"),
-        ("5. Chapter 5 - General Discussion and Conclusion", "51"),
-        ("    5.1 Overview", "51"),
-        ("    5.2 Findings that Address Research Aims, Objectives, and Questions", "51"),
-        ("    5.3 Summary of this Research’s Contributions", "52"),
-        ("    5.4 Research Limitations and Threats to Validity", "52"),
-        ("    5.5 Future Direction", "53"),
-        ("    5.6 Conclusion", "53"),
-        ("References", "54"),
-        ("Appendices", "56"),
-        ("    Appendix A: Complete 12D Feature Extraction Syntax Rules for 5 Languages", "56"),
-        ("    Appendix B: Algorithmic Pseudocode for Graph Synthesis", "57"),
-        ("    Appendix C: Experimental Hyperparameter Configurations", "57")
+        ("    2.5 Large Language Models and Parameter-Efficient Adaptation", "15"),
+        ("    2.6 Explainable Artificial Intelligence (XAI) in Vulnerability Auditing", "16"),
+        ("    2.7 Multimodal Fusion and Cross-Language Security Analysis", "16"),
+        ("    2.8 Critical Summary and Research Gaps", "17"),
+        ("3. Chapter 3 - Methodology", "21"),
+        ("    3.1 Methodology including the system diagram", "21"),
+        ("        3.1.1 Structural analysis framework and system workflow", "21"),
+        ("        3.1.2 Curated multi-language benchmark collection", "22"),
+        ("        3.1.3 Functional execution slicing and AST/CFG synthesis", "23"),
+        ("        3.1.4 Unified 12-dimensional (12D) feature extraction engine", "24"),
+        ("        3.1.5 Attributed Residual Hybrid GNN architecture", "27"),
+        ("        3.1.6 Latent 32-D structural embedding generation", "29"),
+        ("        3.1.7 Loss functions, optimization, and training protocol", "29"),
+        ("        3.1.8 Integration interface for multimodal late fusion", "30"),
+        ("        3.1.9 Semantic NLP pipeline (CodeBERT, QLoRA LLaMA-3 & 800-D Fusion)", "31"),
+        ("        3.1.10 Ethical considerations and responsible disclosure", "31"),
+        ("    3.2 Commercialization of the Product", "32"),
+        ("        3.2.1 Industry market landscape and Web3 security demand", "32"),
+        ("        3.2.2 Commercial product architecture and CI/CD integration", "32"),
+        ("        3.2.3 Business model, licensing tiers, and monetization", "33"),
+        ("        3.2.4 Target segments and go-to-market execution", "33"),
+        ("        3.2.5 Competitive advantage and value proposition", "33"),
+        ("4. Chapter 4 - Results & Discussion", "34"),
+        ("    4.1 Results", "34"),
+        ("        4.1.1 Experimental environment and evaluation metrics", "34"),
+        ("        4.1.2 Standalone GNN feature ablation benchmark results", "35"),
+        ("        4.1.3 Confusion matrix and ROC/PR curve evaluations", "39"),
+        ("        4.1.4 Real-world GitHub model comparison benchmarks", "40"),
+        ("        4.1.5 Member 02 semantic & 800-D multimodal fusion benchmarks", "41"),
+        ("    4.2 Discussion", "46"),
+        ("        4.2.1 Analysis of structural feature group contributions", "46"),
+        ("        4.2.2 Language-specific structural ambiguity analysis", "46"),
+        ("        4.2.3 Error analysis and false prediction breakdown", "47"),
+        ("        4.2.4 Justification for multimodal late fusion", "47"),
+        ("5. Chapter 5 - General Discussion and Conclusion", "48"),
+        ("    5.1 Overview", "48"),
+        ("    5.2 Findings that Address Research Aims, Objectives, and Questions", "48"),
+        ("    5.3 Summary of this Research’s Contributions", "49"),
+        ("    5.4 Research Limitations and Threats to Validity", "49"),
+        ("    5.5 Future Direction", "50"),
+        ("    5.6 Conclusion", "50"),
+        ("References", "51"),
+        ("Appendices", "53"),
+        ("    Appendix A: Complete 12D Feature Extraction Syntax Rules for 5 Languages", "53"),
+        ("    Appendix B: Algorithmic Pseudocode for Graph Synthesis", "54"),
+        ("    Appendix C: Experimental Hyperparameter Configurations", "54")
     ]
     tbl_toc = doc.add_table(rows=0, cols=2)
     tbl_toc.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -739,17 +747,17 @@ def build_dissertation():
         ("Table 1.1: Overview of thesis chapters", "8"),
         ("Table 2.1: Comparative evaluation of classical static analysis and symbolic execution tools", "12"),
         ("Table 2.2: Comparative summary of machine learning and graph neural network approaches", "15"),
-        ("Table 2.3: Comparison of large language models and multimodal vulnerability analysis frameworks", "18"),
-        ("Table 2.4: Summary of the 25-class vulnerability taxonomy across five target languages", "19"),
-        ("Table 3.1: Stratified multi-language dataset taxonomy across 5 programming languages", "24"),
-        ("Table 3.2: 12-Dimensional AST/CFG feature extraction rules across 5 blockchain ecosystems", "26"),
-        ("Table 3.3: Attributed Residual Hybrid GNN architecture hyperparameter configuration", "30"),
-        ("Table 3.4: Enterprise SaaS commercialization pricing and service tier specifications", "34"),
-        ("Table 4.1: Standalone GNN feature ablation benchmark results across 5 programming languages", "37"),
-        ("Table 4.2: Unseen real-world GitHub model comparison across 5 ecosystems (n=382)", "43"),
-        ("Table 4.3: Leak-free 5-fold CV (n=1,000, Mean +/- Std) and real-world (n=382) evaluation", "45"),
-        ("Table 4.4: McNemar's paired statistical significance tests for multimodal fusion", "46"),
-        ("Table 4.5: Per-language real-world multimodal performance breakdown (n=382 GitHub contracts)", "47")
+        ("Table 2.3: Comparison of large language models and multimodal vulnerability analysis frameworks", "16"),
+        ("Table 2.4: Summary of the 25-class vulnerability taxonomy across five target languages", "17"),
+        ("Table 3.1: Stratified multi-language dataset taxonomy across 5 programming languages", "23"),
+        ("Table 3.2: 12-Dimensional AST/CFG feature extraction rules across 5 blockchain ecosystems", "25"),
+        ("Table 3.3: Attributed Residual Hybrid GNN architecture hyperparameter configuration", "29"),
+        ("Table 3.4: Enterprise SaaS commercialization pricing and service tier specifications", "33"),
+        ("Table 4.1: Standalone GNN feature ablation benchmark results across 5 programming languages", "35"),
+        ("Table 4.2: Unseen real-world GitHub model comparison across 5 ecosystems (n=382)", "40"),
+        ("Table 4.3: Leak-free 5-fold CV (n=1,000, Mean +/- Std) and real-world (n=382) evaluation", "42"),
+        ("Table 4.4: McNemar's paired statistical significance tests for multimodal fusion", "43"),
+        ("Table 4.5: Per-language real-world multimodal performance breakdown (n=382 GitHub contracts)", "44")
     ]
     for t_str, pg in tables_list:
         p_t = doc.add_paragraph()
@@ -768,25 +776,25 @@ def build_dissertation():
     add_sec_heading("List of Figures")
     figures_list = [
         ("Figure 1.1: Proposed multimodal framework architecture", "5"),
-        ("Figure 1.2: Target blockchain execution environments and baseline static analysis tools", "5"),
+        ("Figure 1.2: Target blockchain execution environments and baseline static analysis tools", "6"),
         ("Figure 2.1: Evolution of automated smart contract vulnerability detection paradigms", "10"),
         ("Figure 2.2: Single-file contract scanning versus inter-contract project-level dependency graphs", "12"),
         ("Figure 2.3: Structural representation of program execution flows via AST and CFG abstractions", "14"),
-        ("Figure 2.4: Conceptual workflow of late multimodal fusion harmonizing GNN and LLM representations", "18"),
-        ("Figure 3.1: Attributed AST/CFG execution graph transformation and 12D node feature extraction", "23"),
-        ("Figure 3.2: Attributed Residual Hybrid GNN architecture (GATv2 + GINConv + Dual Readout)", "28"),
-        ("Figure 3.3: Unified Multimodal Audit Dashboard and Enterprise CI/CD deployment pipeline", "34"),
-        ("Figure 4.1: Standalone feature ablation F1-score and accuracy across 4 configurations (Solidity)", "39"),
-        ("Figure 4.2: Standalone feature ablation F1-score and accuracy across 4 configurations (Vyper)", "39"),
-        ("Figure 4.3: Standalone feature ablation F1-score and accuracy across 4 configurations (Rust)", "40"),
-        ("Figure 4.4: Standalone feature ablation F1-score and accuracy across 4 configurations (Go)", "40"),
-        ("Figure 4.5: Standalone feature ablation F1-score and accuracy across 4 configurations (C++)", "41"),
-        ("Figure 4.6: Four-panel confusion matrix evaluation across 4 ablation configurations (Solidity)", "42"),
-        ("Figure 4.7: Combined ROC and Precision-Recall evaluation across ablation configurations (Solidity)", "42"),
-        ("Figure 4.8: Cross-ecosystem model comparison on 382 unseen real-world GitHub contracts", "43"),
-        ("Figure 4.9: Member 02 semantic CodeBERT (768-D) vs TF-IDF baselines on sanitized CV and real-world sets", "45"),
-        ("Figure 4.10: Clean 5-fold CV (n=1,000) and real-world (n=382) multimodal fusion synergy comparison", "47"),
-        ("Figure 4.11: Cross-ecosystem localized AST/CFG vulnerability audit graphs (Vyper, Rust, Go, C++)", "48")
+        ("Figure 2.4: Conceptual workflow of late multimodal fusion harmonizing GNN and LLM representations", "16"),
+        ("Figure 3.1: Attributed AST/CFG execution graph transformation and 12D node feature extraction", "22"),
+        ("Figure 3.2: Attributed Residual Hybrid GNN architecture (GATv2 + GINConv + Dual Readout)", "27"),
+        ("Figure 3.3: Unified Multimodal Audit Dashboard and Enterprise CI/CD deployment pipeline", "32"),
+        ("Figure 4.1: Standalone feature ablation F1-score and accuracy across 4 configurations (Solidity)", "37"),
+        ("Figure 4.2: Standalone feature ablation F1-score and accuracy across 4 configurations (Vyper)", "37"),
+        ("Figure 4.3: Standalone feature ablation F1-score and accuracy across 4 configurations (Rust)", "38"),
+        ("Figure 4.4: Standalone feature ablation F1-score and accuracy across 4 configurations (Go)", "38"),
+        ("Figure 4.5: Standalone feature ablation F1-score and accuracy across 4 configurations (C++)", "38"),
+        ("Figure 4.6: Four-panel confusion matrix evaluation across 4 ablation configurations (Solidity)", "39"),
+        ("Figure 4.7: Combined ROC and Precision-Recall evaluation across ablation configurations (Solidity)", "39"),
+        ("Figure 4.8: Cross-ecosystem model comparison on 382 unseen real-world GitHub contracts", "40"),
+        ("Figure 4.9: Member 02 semantic CodeBERT (768-D) vs TF-IDF baselines on sanitized CV and real-world sets", "42"),
+        ("Figure 4.10: Clean 5-fold CV (n=1,000) and real-world (n=382) multimodal fusion synergy comparison", "44"),
+        ("Figure 4.11: Cross-ecosystem localized AST/CFG vulnerability audit graphs (Vyper, Rust, Go, C++)", "45")
     ]
     for f_str, pg in figures_list:
         p_f = doc.add_paragraph()
@@ -1121,15 +1129,14 @@ def build_dissertation():
             cell.paragraphs[0].runs[0].font.name = "Times New Roman"
             cell.paragraphs[0].runs[0].font.size = Pt(9.5)
             if c_idx < 2: cell.paragraphs[0].runs[0].font.bold = True
-            set_cell_margins(cell, 60, 60, 80, 80)
-    doc.add_page_break()
+            set_cell_margins(cell, 42, 42, 70, 70)
 
     print("[+] Chapter 1 appended. Appending Chapter 2 (100% Preserved)...")
 
     # --------------------------------------------------------------------------
     # CHAPTER 2: LITERATURE REVIEW
     # --------------------------------------------------------------------------
-    add_chapter_heading("CHAPTER 2: LITERATURE REVIEW")
+    add_chapter_heading("CHAPTER 2: LITERATURE REVIEW", new_page=True)
     add_body_p("Research on smart contract security sits at the intersection of program analysis and distributed consensus [11, 12]. As decentralized markets grew, isolated implementation errors turned into immediate financial exploits. This chapter reviews how detection tooling moved from rule-based static analyzers and symbolic solvers toward neural sequence encoders, Graph Neural Networks, Large Language Models, and multimodal fusion.")
 
     add_sec_heading("2.1 Smart Contract Security and Heterogeneous Blockchain Architectures")
@@ -1158,7 +1165,8 @@ def build_dissertation():
 
     add_image_figure(
         THESIS_FIGS / "figure_2_2_single_file_vs_project_level.png",
-        "Figure 2.2: Single-file contract scanning versus inter-contract project-level dependency graphs."
+        "Figure 2.2: Single-file contract scanning versus inter-contract project-level dependency graphs.",
+        width=Inches(4.7)
     )
 
     add_table_caption("Table 2.1: Comparative evaluation of classical static analysis and symbolic execution tools")
@@ -1170,9 +1178,9 @@ def build_dissertation():
         c.paragraphs[0].text = h_text
         c.paragraphs[0].runs[0].font.bold = True
         c.paragraphs[0].runs[0].font.name = "Times New Roman"
-        c.paragraphs[0].runs[0].font.size = Pt(10)
+        c.paragraphs[0].runs[0].font.size = Pt(9.5)
         set_cell_background(c, "F7FAFC")
-        set_cell_margins(c, 80, 80, 100, 100)
+        set_cell_margins(c, 55, 55, 80, 80)
 
     static_rows = [
         ["Slither [13]", "Solidity", "SlithIR Intermediate Representation AST / Dataflow", "High false-positive rate; cannot reason about complex business logic."],
@@ -1188,10 +1196,10 @@ def build_dissertation():
             cell = row.cells[c_idx]
             cell.paragraphs[0].text = val
             cell.paragraphs[0].runs[0].font.name = "Times New Roman"
-            cell.paragraphs[0].runs[0].font.size = Pt(9)
+            cell.paragraphs[0].runs[0].font.size = Pt(8.5)
             if c_idx == 0: cell.paragraphs[0].runs[0].font.bold = True
-            set_cell_margins(cell, 60, 60, 80, 80)
-    doc.add_page_break()
+            set_cell_margins(cell, 40, 40, 70, 70)
+    doc.add_paragraph()
 
     add_sec_heading("2.3 Deep Learning and Sequence-Based Models in Code Intelligence")
     add_body_p("To avoid writing brittle manual rules for every compiler update, researchers turned to neural sequence models trained on opcodes and source tokens [11, 29]. Early LSTM and BiLSTM classifiers picked up local token clues, though long call jumps often broke sequential memory. Pre-trained transformers like CodeBERT [16] improved generalization because pre-training on code and documentation taught them naming conventions and intent. Still, standard 512-token context caps and linear attention cannot represent cyclic call graphs directly.")
@@ -1264,8 +1272,8 @@ def build_dissertation():
         ["LSTM / BiLSTM [11]", "EVM Bytecode / Source Tokens", "Captures local sequential token patterns.", "Cannot model long-range dependencies; blind to execution branching."],
         ["CodeBERT [16]", "Tokenized Source & Comments", "Deep comprehension of natural language comments and naming intent.", "Flattens cyclic execution graphs; 512-token context truncation."],
         ["DR-GCN [17]", "AST / Control Flow Graph", "Captures structural execution paths and call-site topologies.", "Fixed graph convolution weights; ignores code semantics and comments."],
-        ["GAT / GATv2 [17]", "Control Flow Graph (CFG)", "Dynamically weights critical call edges; tracks execution paths.", "Abstract node vectors; cannot reason about business domain logic."],
-        ["GIN [17]", "Multi-Relation Execution Graphs", "1-WL expressiveness; distinguishes statement re-orderings.", "Computationally intensive; blind to multi-file directory structures."]
+        ["GAT / GATv2 [19, 20]", "Control Flow Graph (CFG)", "Dynamically weights critical call edges; tracks execution paths.", "Abstract node vectors; cannot reason about business domain logic."],
+        ["GIN [21]", "Multi-Relation Execution Graphs", "1-WL expressiveness; distinguishes statement re-orderings.", "Computationally intensive; blind to multi-file directory structures."]
     ]
     for r_data in ml_rows:
         row = tbl_ml.add_row()
@@ -1273,10 +1281,10 @@ def build_dissertation():
             cell = row.cells[c_idx]
             cell.paragraphs[0].text = val
             cell.paragraphs[0].runs[0].font.name = "Times New Roman"
-            cell.paragraphs[0].runs[0].font.size = Pt(9)
+            cell.paragraphs[0].runs[0].font.size = Pt(8.5)
             if c_idx == 0: cell.paragraphs[0].runs[0].font.bold = True
-            set_cell_margins(cell, 60, 60, 80, 80)
-    doc.add_page_break()
+            set_cell_margins(cell, 40, 40, 70, 70)
+    doc.add_paragraph()
 
     add_sec_heading("2.5 Large Language Models and Parameter-Efficient Adaptation")
     add_body_p("Foundation models such as LLaMA-3 [4] read developer comments and subtle invariant naming conventions better than syntactic linters [1, 2, 8]. Left on their own, however, generative models require heavy GPU budgets and sometimes hallucinate execution flows across multi-hop calls [1, 9]. Low-Rank Adaptation (LoRA) [18] keeps the base weights frozen and trains compact low-rank update matrices instead:")
@@ -1330,8 +1338,8 @@ def build_dissertation():
             cell.paragraphs[0].runs[0].font.name = "Times New Roman"
             cell.paragraphs[0].runs[0].font.size = Pt(9)
             if c_idx == 0: cell.paragraphs[0].runs[0].font.bold = True
-            set_cell_margins(cell, 60, 60, 80, 80)
-    doc.add_page_break()
+            set_cell_margins(cell, 42, 42, 70, 70)
+    doc.add_paragraph()
 
     add_sec_heading("2.8 Critical Summary and Research Gaps")
     add_body_p("This review reveals four central gaps in the smart contract security literature: (1) excessive focus on Solidity, leaving non-EVM ecosystems underserved; (2) isolated single-file inspection that overlooks project-wide dependencies; (3) a divide between graph topology and semantic text reasoning; and (4) black-box outputs that fail to provide actionable repair guidance. To address these gaps, this dissertation evaluates a 25-class vulnerability taxonomy across five languages, detailed in Table 2.4.")
@@ -1385,14 +1393,13 @@ def build_dissertation():
             cell.paragraphs[0].runs[0].font.size = Pt(8.5)
             if c_idx == 0: cell.paragraphs[0].runs[0].font.bold = True
             set_cell_margins(cell, 40, 40, 60, 60)
-    doc.add_page_break()
 
     print("[+] Chapter 2 appended. Writing Chapter 3: Methodology (Member 01 Structural GNN + Commercialization)...")
 
     # --------------------------------------------------------------------------
     # CHAPTER 3: METHODOLOGY
     # --------------------------------------------------------------------------
-    add_chapter_heading("CHAPTER 3: METHODOLOGY")
+    add_chapter_heading("CHAPTER 3: METHODOLOGY", new_page=True)
     add_body_p("This chapter describes the system design and training pipeline built by Group 06. It covers the dataset preparation scripts, Member 01's AST/CFG graph extraction and Residual Hybrid GNN (N.U.M. Hewage), Member 02's comment-sanitized CodeBERT encoder, QLoRA LLaMA-3 XAI setup, and 800-D multimodal fusion integration (N.G.N. Sansala), followed by the product commercialization plan.")
 
     add_sec_heading("3.1 Methodology including the System Diagram")
@@ -1438,8 +1445,8 @@ def build_dissertation():
             cell.paragraphs[0].runs[0].font.name = "Times New Roman"
             cell.paragraphs[0].runs[0].font.size = Pt(9)
             if c_idx in [0, 5]: cell.paragraphs[0].runs[0].font.bold = True
-            set_cell_margins(cell, 60, 60, 80, 80)
-    doc.add_page_break()
+            set_cell_margins(cell, 42, 42, 70, 70)
+    doc.add_paragraph()
 
     add_subsec_heading("3.1.3 Functional execution slicing and AST/CFG synthesis")
     add_body_p("Full token-level ASTs create thousands of punctuation nodes that bury actual call logic in noise. Instead, graph_builder.py slices contracts into callable functional blocks: functions, modifiers, constructors, and fallback handlers in Solidity; @external/@internal/def blocks in Vyper; pub fn, #[derive(Accounts)], and #[program] blocks in Rust; exported receiver methods in Go chaincode; and [[eosio::action]] or [[eosio::on_notify]] routines in C++.")
@@ -1529,8 +1536,8 @@ def build_dissertation():
             cell.paragraphs[0].runs[0].font.name = "Times New Roman"
             cell.paragraphs[0].runs[0].font.size = Pt(9)
             if c_idx == 0: cell.paragraphs[0].runs[0].font.bold = True
-            set_cell_margins(cell, 60, 60, 80, 80)
-    doc.add_page_break()
+            set_cell_margins(cell, 42, 42, 70, 70)
+    doc.add_paragraph()
 
     add_subsec_heading("3.1.5 Attributed Residual Hybrid GNN architecture")
     add_body_p("To model complex inter-statement dependencies, execution cycles, and non-linear control jumps, Member 01 designed a novel unified Graph Neural Network architecture termed GenericLanguageGNN. The architecture pairs two structurally complementary graph convolutions: Graph Attention Networks (GATv2Conv) [20] for dynamic attention-weighted edge traversal, and Graph Isomorphism Networks (GINConv) [21] for maximal 1-Weisfeiler-Lehman (1-WL) graph expressive power.")
@@ -1720,8 +1727,8 @@ def build_dissertation():
             cell.paragraphs[0].runs[0].font.name = "Times New Roman"
             cell.paragraphs[0].runs[0].font.size = Pt(9)
             if c_idx == 0: cell.paragraphs[0].runs[0].font.bold = True
-            set_cell_margins(cell, 60, 60, 80, 80)
-    doc.add_page_break()
+            set_cell_margins(cell, 42, 42, 70, 70)
+    doc.add_paragraph()
 
     add_subsec_heading("3.1.8 Integration interface for multimodal late fusion")
     add_body_p("Member 01 and Member 02 communicate across a clean tensor contract so each pipeline can be trained and updated independently. Member 01 supplies the five zip datasets (48,527 unique clean contracts), normalized 32-D structural embeddings (H_struct in R^32), and calibrated GNN probabilities P_GNN. On the semantic side, Member 02 runs sanitize_code(), extracts 768-D CodeBERT embeddings (H_sem in R^768), and joins [H_struct || H_sem] into an 800-D vector for the shared fusion classifier and Top-3 fix engine.")
@@ -1784,14 +1791,13 @@ def build_dissertation():
 
     add_subsec_heading("3.2.5 Competitive advantage and value proposition")
     add_body_p("Four traits separate this tool from single-chain scanners like Slither or Mythril: native support across five virtual machines (Solidity, Vyper, Rust, Go, C++), folder-wide dependency graph checks via Node 0, fast CPU inference under five seconds per scan, and localized Top-3 fix code patches pinned to exact functions and lines.")
-    doc.add_page_break()
 
     print("[+] Chapter 3 complete. Writing Chapter 4: Results & Discussion...")
 
     # --------------------------------------------------------------------------
     # CHAPTER 4: RESULTS & DISCUSSION
     # --------------------------------------------------------------------------
-    add_chapter_heading("CHAPTER 4: RESULTS & DISCUSSION")
+    add_chapter_heading("CHAPTER 4: RESULTS & DISCUSSION", new_page=True)
     add_body_p("This chapter reports our experimental results across feature ablations, multi-architecture GNN comparisons, leak-free sanitized cross-validation, and zero-shot testing on 382 real-world GitHub contracts. We also analyze where each modality fails—especially subtle Checks-Effects-Interactions (CEI) ordering bugs—and why joining both pipelines improves detection reliability.")
 
     add_sec_heading("4.1 Results")
@@ -1903,24 +1909,24 @@ def build_dissertation():
 
     add_body_p("Figures 4.1 through 4.5 illustrate the comparative Accuracy and F1-score multibar distributions across the four feature ablation configurations for each of the five target ecosystems.")
 
-    add_image_figure(M1_FIGS / "accuracy_f1_bars" / "solidity_f1_accuracy_multibar.png", "Figure 4.1: Standalone feature ablation F1-score and accuracy across 4 configurations (Solidity).")
-    add_image_figure(M1_FIGS / "accuracy_f1_bars" / "vyper_f1_accuracy_multibar.png", "Figure 4.2: Standalone feature ablation F1-score and accuracy across 4 configurations (Vyper).")
-    add_image_figure(M1_FIGS / "accuracy_f1_bars" / "rust_f1_accuracy_multibar.png", "Figure 4.3: Standalone feature ablation F1-score and accuracy across 4 configurations (Rust).")
-    add_image_figure(M1_FIGS / "accuracy_f1_bars" / "go_f1_accuracy_multibar.png", "Figure 4.4: Standalone feature ablation F1-score and accuracy across 4 configurations (Go).")
-    add_image_figure(M1_FIGS / "accuracy_f1_bars" / "cpp_f1_accuracy_multibar.png", "Figure 4.5: Standalone feature ablation F1-score and accuracy across 4 configurations (C++).")
+    add_image_figure(M1_FIGS / "accuracy_f1_bars" / "solidity_f1_accuracy_multibar.png", "Figure 4.1: Standalone feature ablation F1-score and accuracy across 4 configurations (Solidity).", width=Inches(4.3))
+    add_image_figure(M1_FIGS / "accuracy_f1_bars" / "vyper_f1_accuracy_multibar.png", "Figure 4.2: Standalone feature ablation F1-score and accuracy across 4 configurations (Vyper).", width=Inches(4.3))
+    add_image_figure(M1_FIGS / "accuracy_f1_bars" / "rust_f1_accuracy_multibar.png", "Figure 4.3: Standalone feature ablation F1-score and accuracy across 4 configurations (Rust).", width=Inches(4.3))
+    add_image_figure(M1_FIGS / "accuracy_f1_bars" / "go_f1_accuracy_multibar.png", "Figure 4.4: Standalone feature ablation F1-score and accuracy across 4 configurations (Go).", width=Inches(4.3))
+    add_image_figure(M1_FIGS / "accuracy_f1_bars" / "cpp_f1_accuracy_multibar.png", "Figure 4.5: Standalone feature ablation F1-score and accuracy across 4 configurations (C++).", width=Inches(4.3))
 
     add_subsec_heading("4.1.3 Confusion matrix and ROC/PR curve evaluations")
     add_body_p("Figures 4.6 and 4.7 show Solidity confusion matrices and combined ROC/PR curves across all four feature subsets.")
 
-    add_image_figure(M1_FIGS / "confusion_matrices" / "solidity_4panel_confusion_matrices.png", "Figure 4.6: Four-panel confusion matrix evaluation across 4 ablation configurations (Solidity).")
-    add_image_figure(M1_FIGS / "roc_pr_curves" / "solidity_combined_roc_pr_curves.png", "Figure 4.7: Combined ROC and Precision-Recall evaluation across ablation configurations (Solidity).")
+    add_image_figure(M1_FIGS / "confusion_matrices" / "solidity_4panel_confusion_matrices.png", "Figure 4.6: Four-panel confusion matrix evaluation across 4 ablation configurations (Solidity).", width=Inches(5.0))
+    add_image_figure(M1_FIGS / "roc_pr_curves" / "solidity_combined_roc_pr_curves.png", "Figure 4.7: Combined ROC and Precision-Recall evaluation across ablation configurations (Solidity).", width=Inches(5.3))
 
-    add_body_p("Figure 4.6 shows why feature choice matters: the Quantitative-Only (2D) and Context/Topology (4D) models collapse to predicting Vulnerable on almost every contract, sitting at 50.00% accuracy (MCC = 0.0000). By contrast, the Combined 12D GNN balances True Positives (TP = 398) and True Negatives (TN = 396) across 1,000 test contracts (MCC = 0.5880, ROC-AUC = 0.8147).")
+    add_body_p("Figure 4.6 shows why feature choice matters: the Quantitative-Only (2D) and Context/Topology (4D) models collapse to predicting Vulnerable on almost every contract, sitting at 50.00% accuracy (MCC = 0.0000). By contrast, the Combined 12D GNN balances True Positives (TP = 199, FP = 52) and True Negatives (TN = 198, FN = 51) across 500 Solidity test contracts (250 Safe and 250 Vulnerable; 79.40% accuracy, MCC = 0.5880, ROC-AUC = 0.8147).")
 
     add_subsec_heading("4.1.4 Real-world GitHub model comparison benchmarks")
     add_body_p("To evaluate generalization without wasting scarce real-world data, Figure 4.8 and Table 4.2 compare candidate structural models across all 382 unseen GitHub contracts (Solidity 286, Vyper 30, Rust 36, Go 16, C++ 14). Sample counts vary across ecosystems because public open-source vulnerability repositories are abundant for Ethereum Solidity yet remain scarce for EOSIO C++ and Hyperledger Fabric Go; we verified that an equal-sample subset (14/lang) drawn from the same 382-contract corpus preserves the identical model ranking (64.29%–78.57% for Member 01 UI Hybrid).")
 
-    add_image_figure(M1_FIGS / "realworld_model_comparison.png", "Figure 4.8: Cross-ecosystem model comparison on 382 unseen real-world GitHub contracts.", width=Inches(4.9))
+    add_image_figure(M1_FIGS / "realworld_model_comparison.png", "Figure 4.8: Cross-ecosystem model comparison on 382 unseen real-world GitHub contracts.", width=Inches(4.35))
 
     add_table_caption("Table 4.2: Unseen real-world GitHub model comparison across 5 ecosystems (n=382)")
     tbl_rw1 = doc.add_table(rows=1, cols=6)
@@ -1959,7 +1965,7 @@ def build_dissertation():
     add_subsec_heading("4.1.5 Member 02 semantic & 800-D multimodal fusion benchmarks")
     add_body_p("To prevent comment or path leakage, all source files passed through sanitize_code() before Member 02 extracted 768-D features with offline microsoft/codebert-base. Figure 4.9 compares CodeBERT against TF-IDF baselines: whereas TF-IDF memorizes synthetic tokens (99.70% CV) and drops to chance on unseen GitHub code (45.03% - 47.91%), CodeBERT retains semantic generalization (76.40% clean 5-fold CV, 62.30% zero-shot real-world).")
 
-    add_image_figure(M2_FIGS / "member02_semantic_comparison.png", "Figure 4.9: Member 02 semantic CodeBERT (768-D) vs TF-IDF baselines on sanitized CV and real-world sets.")
+    add_image_figure(M2_FIGS / "member02_semantic_comparison.png", "Figure 4.9: Member 02 semantic CodeBERT (768-D) vs TF-IDF baselines on sanitized CV and real-world sets.", width=Inches(5.0))
 
     add_body_p("We evaluated 800-D joint vectors across three regimes to separate in-distribution template cues from real generalization: un-sanitized 5-fold CV over 48,527 deduplicated records (run_multimodal_fusion.py: 97.89% Structural GNN, 99.98% CodeBERT, 99.97% Feature Fusion 800-D, 100.00% Late Fusion), clean comment-sanitized 5-fold CV (n = 1,000 via evaluate_clean_multimodal.py, reported with Mean ± Std across folds), and zero-shot testing on 382 unseen GitHub contracts (Table 4.3, Table 4.4, Table 4.5, and Figure 4.10).")
 
@@ -2067,8 +2073,7 @@ def build_dissertation():
     doc.add_paragraph()
 
     add_body_p("Figure 4.11 shows the localized AST/CFG graphs generated across Vyper, Rust, Go, and C++, highlighting flagged vulnerable execution blocks in red alongside safe blocks in green.")
-    add_image_figure(THESIS_FIGS / "figure_4_13_cross_lang_localized_graphs.png", "Figure 4.11: Cross-ecosystem localized AST/CFG vulnerability audit graphs (Vyper, Rust, Go, C++).")
-    doc.add_page_break()
+    add_image_figure(THESIS_FIGS / "figure_4_13_cross_lang_localized_graphs.png", "Figure 4.11: Cross-ecosystem localized AST/CFG vulnerability audit graphs (Vyper, Rust, Go, C++).", width=Inches(5.2))
 
     add_sec_heading("4.2 Discussion")
     add_subsec_heading("4.2.1 Analysis of structural feature group contributions")
@@ -2086,14 +2091,13 @@ def build_dissertation():
 
     add_subsec_heading("4.2.4 Justification for multimodal fusion")
     add_body_p("Those blind spots explain why pairing Member 01 and Member 02 works better than either branch alone. Graph structure tracks call reachability and folder topology cleanly, whereas CodeBERT reads naming patterns and guard intent that syntactic indicator flags miss. On our clean sanitized 5-fold set (n = 1,000), combining both vectors lifts accuracy from 71.80% (GNN) and 78.60% (CodeBERT) up to 86.60% (ROC-AUC 0.9349). On the 382 unseen GitHub contracts, pairing structural CEI analysis with CodeBERT raises ROC-AUC from 0.7927 to 0.8291 (78.53% accuracy).")
-    doc.add_page_break()
 
     print("[+] Chapter 4 complete. Writing Chapter 5: General Discussion and Conclusion...")
 
     # --------------------------------------------------------------------------
     # CHAPTER 5: GENERAL DISCUSSION AND CONCLUSION
     # --------------------------------------------------------------------------
-    add_chapter_heading("CHAPTER 5: GENERAL DISCUSSION AND CONCLUSION")
+    add_chapter_heading("CHAPTER 5: GENERAL DISCUSSION AND CONCLUSION", new_page=True)
     add_body_p("This final chapter ties our experimental findings back to the original research questions, lists the main engineering deliverables, notes current boundaries honestly, and outlines practical next steps.")
 
     add_sec_heading("5.1 Overview")
@@ -2118,14 +2122,13 @@ def build_dissertation():
 
     add_sec_heading("5.6 Conclusion")
     add_body_p("Neither pure graph topology nor pure sequence modeling solves multi-chain contract auditing alone. By stripping dataset leakage, pairing a 32-D Residual Hybrid GNN with sanitized 768-D CodeBERT features inside an 800-D fusion pipeline, and adding intra-block CEI localization with ranked fixes, Group 06 built a practical cross-language auditor achieving 86.60% clean 5-fold CV accuracy (ROC-AUC 0.9349) and 78.53% zero-shot accuracy across 382 real-world GitHub contracts (ROC-AUC 0.8291).")
-    doc.add_page_break()
 
     print("[+] Chapter 5 complete. Writing References (IEEE Style)...")
 
     # --------------------------------------------------------------------------
     # REFERENCES (IEEE STYLE)
     # --------------------------------------------------------------------------
-    add_chapter_heading("REFERENCES")
+    add_chapter_heading("REFERENCES", new_page=True)
     refs = [
         "[1] P. Ince, J. Yu, J. K. Liu, and X. Du, “Generative large language model usage in smart contract vulnerability detection,” arXiv preprint arXiv:2504.04685, 2025.",
         "[2] F. Sikder, Y. Lei, and Y. Ji, “Efficient adaptation of large language models for smart contract vulnerability detection,” in Proc. 21st Int. Conf. on Advanced Computing Systems, 2025.",
@@ -2163,14 +2166,13 @@ def build_dissertation():
         run = p.add_run(r)
         run.font.name = "Times New Roman"
         run.font.size = Pt(11)
-    doc.add_page_break()
 
     print("[+] References appended. Writing Appendices...")
 
     # --------------------------------------------------------------------------
     # APPENDICES
     # --------------------------------------------------------------------------
-    add_chapter_heading("APPENDICES")
+    add_chapter_heading("APPENDICES", new_page=True)
 
     # Appendix A
     add_sec_heading("Appendix A: Complete 12D Feature Extraction Syntax Rules for 5 Languages")
@@ -2257,7 +2259,7 @@ def build_dissertation():
 
     appc_rows = [
         ["Operating System", "Windows 11 Enterprise (x86_64)", "Host evaluation operating environment."],
-        ["Python Runtime", "Python 3.10.12 (64-bit)", "Core machine learning development language."],
+        ["Python Runtime", "Python 3.10+ / 3.14 (64-bit)", "Core machine learning development language."],
         ["Deep Learning Engine", "PyTorch 2.4.0 + PyTorch Geometric 2.5.3", "Graph convolutions and GPU accelerated tensor ops."],
         ["Hardware Accelerator", "NVIDIA RTX Series / High-Core CPU", "CUDA compute unified device architecture."],
         ["Random Seed Control", "torch.manual_seed(42), np.random.seed(42)", "Strict reproducibility across all test splits."],
@@ -2275,6 +2277,18 @@ def build_dissertation():
             if c_idx == 0: cell.paragraphs[0].runs[0].font.bold = True
             set_cell_margins(cell, 60, 60, 80, 80)
 
+    # Enforce clean pagination across every data table: no mid-row splits and repeat headers
+    for tbl in doc.tables:
+        if len(tbl.columns) == 2 and len(tbl.rows) > 15:
+            continue  # Skip TOC two-column table
+        for r_idx, row in enumerate(tbl.rows):
+            trPr = row._tr.get_or_add_trPr()
+            if trPr.find(qn('w:cantSplit')) is None:
+                trPr.append(OxmlElement('w:cantSplit'))
+            if r_idx == 0 and len(tbl.rows) > 2 and tbl not in (tbl_sup,):
+                if trPr.find(qn('w:tblHeader')) is None:
+                    trPr.append(OxmlElement('w:tblHeader'))
+
     # --------------------------------------------------------------------------
     # SAVE PRIMARY DOCUMENT
     # --------------------------------------------------------------------------
@@ -2283,16 +2297,6 @@ def build_dissertation():
     out_file1 = str(out_dir_drafts / "Dissertation_Complete_Chapters_1_to_5_Group06_FINAL.docx")
     doc.save(out_file1)
     print(f"\n[OK] Successfully compiled and saved Full Dissertation Document: {out_file1}")
-
-    # Copy to Downloads if available
-    downloads_dir = r"C:\Users\nethmi_h\Downloads"
-    if os.path.exists(downloads_dir):
-        out_file2 = os.path.join(downloads_dir, "FULL_DISSERTATION_Group06_Final.docx")
-        try:
-            doc.save(out_file2)
-            print(f"[OK] Successfully mirrored to Downloads: {out_file2}")
-        except Exception as e:
-            print(f"[-] Could not mirror to Downloads: {e}")
 
 if __name__ == "__main__":
     build_dissertation()

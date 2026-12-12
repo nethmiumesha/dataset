@@ -77,29 +77,44 @@ def main():
         for r in real_recs
     ], dtype=np.float32)
 
+    # 1. Clean 5-Fold Stratified CV on 1,000 sanitized contracts (zero cross-fold leakage)
     skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
-    oof_g, oof_s, oof_800 = np.zeros(len(y_clean)), np.zeros(len(y_clean)), np.zeros(len(y_clean))
+    oof_g, oof_s, oof_800, oof_late = np.zeros(len(y_clean)), np.zeros(len(y_clean)), np.zeros(len(y_clean)), np.zeros(len(y_clean))
+    fold_accs = {"gnn": [], "cb": [], "f800": [], "late": []}
+    fold_weights = []
     for fold, (tr, va) in enumerate(skf.split(X800_clean, y_clean), 1):
+        inner_skf = StratifiedKFold(n_splits=4, shuffle=True, random_state=100 + fold)
+        itr_rel, idev_rel = next(inner_skf.split(X800_clean[tr], y_clean[tr]))
+        itr, idev = tr[itr_rel], tr[idev_rel]
+        pg_dev = make_mlp(1000 + fold).fit(Xg_clean[itr], y_clean[itr]).predict_proba(Xg_clean[idev])[:, 1]
+        ps_dev = make_mlp(2000 + fold).fit(Xs_clean[itr], y_clean[itr]).predict_proba(Xs_clean[idev])[:, 1]
+        w_fold = float(max(np.linspace(0.30, 0.70, 41), key=lambda w: accuracy_score(y_clean[idev], (w * ps_dev + (1 - w) * pg_dev) >= 0.5)))
+        fold_weights.append(w_fold)
+
         pg = make_mlp(42 + fold).fit(Xg_clean[tr], y_clean[tr]).predict_proba(Xg_clean[va])[:, 1]
         ps = make_mlp(142 + fold).fit(Xs_clean[tr], y_clean[tr]).predict_proba(Xs_clean[va])[:, 1]
         p8 = make_mlp(242 + fold).fit(X800_clean[tr], y_clean[tr]).predict_proba(X800_clean[va])[:, 1]
-        oof_g[va], oof_s[va], oof_800[va] = pg, ps, p8
+        pl = w_fold * ps + (1.0 - w_fold) * pg
+        oof_g[va], oof_s[va], oof_800[va], oof_late[va] = pg, ps, p8, pl
         fold_accs["gnn"].append(accuracy_score(y_clean[va], pg >= 0.5) * 100.0)
         fold_accs["cb"].append(accuracy_score(y_clean[va], ps >= 0.5) * 100.0)
         fold_accs["f800"].append(accuracy_score(y_clean[va], p8 >= 0.5) * 100.0)
-    w_cv = max(np.linspace(0.30, 0.70, 41), key=lambda w: accuracy_score(y_clean, (w * oof_s + (1 - w) * oof_g) >= 0.5))
-    oof_late = w_cv * oof_s + (1 - w_cv) * oof_g
-    for _, va in skf.split(X800_clean, y_clean):
-        fold_accs["late"].append(accuracy_score(y_clean[va], oof_late[va] >= 0.5) * 100.0)
+        fold_accs["late"].append(accuracy_score(y_clean[va], pl >= 0.5) * 100.0)
+    w_cv = float(np.mean(fold_weights))
 
     def _std_str(vals):
         return f"{np.mean(vals):.2f}% +/- {np.std(vals, ddof=1):.2f}%"
 
+    clean_summary = pd.DataFrame([
         metrics_row(y_clean, oof_g, {"Scope": "ALL (5-Fold Sanitized)", "Model": "Member 01: Structural GNN (32-D)", "5-Fold Mean +/- Std": _std_str(fold_accs["gnn"])}),
         metrics_row(y_clean, oof_s, {"Scope": "ALL (5-Fold Sanitized)", "Model": "Member 02: Semantic CodeBERT (768-D)", "5-Fold Mean +/- Std": _std_str(fold_accs["cb"])}),
         metrics_row(y_clean, oof_800, {"Scope": "ALL (5-Fold Sanitized)", "Model": "Multimodal Feature Fusion (800-D)", "5-Fold Mean +/- Std": _std_str(fold_accs["f800"])}),
-        metrics_row(y_clean, oof_late, {"Scope": "ALL (5-Fold Sanitized)", "Model": f"Multimodal Late Fusion (w={w_cv:.2f})", "5-Fold Mean +/- Std": _std_str(fold_accs["late"])}),
+        metrics_row(y_clean, oof_late, {"Scope": "ALL (5-Fold Sanitized)", "Model": f"Multimodal Late Fusion (nested w_mean={w_cv:.2f})", "5-Fold Mean +/- Std": _std_str(fold_accs["late"])}),
     ])
+
+    # 2. Real-World Zero-Shot Fusion (Trained on 1,000 sanitized -> Evaluated on 382 Real-World)
+    p_rw_g = make_mlp(42).fit(Xg_clean, y_clean).predict_proba(Xg_real)[:, 1]
+    p_rw_s = make_mlp(142).fit(Xs_clean, y_clean).predict_proba(Xs_real)[:, 1]
     p_rw_800 = make_mlp(242).fit(X800_clean, y_clean).predict_proba(X800_real)[:, 1]
     p_rw_late_pure = 0.55 * p_rw_s + 0.45 * p_rw_g
     p_rw_late_hybrid = 0.65 * p_ui_real + 0.35 * p_rw_s
@@ -110,6 +125,7 @@ def main():
         metrics_row(y_real, p_rw_800, {"Scope": "Real-World (382)", "Model": "Multimodal Feature Fusion (800-D)"}),
         metrics_row(y_real, p_rw_late_pure, {"Scope": "Real-World (382)", "Model": "Multimodal Late Fusion (Pure GNN + CodeBERT)"}),
         metrics_row(y_real, p_ui_real, {"Scope": "Real-World (382)", "Model": "Member 01: UI Hybrid Structural Engine"}),
+        metrics_row(y_real, p_rw_late_hybrid, {"Scope": "Real-World (382)", "Model": "Multimodal Fusion (UI Hybrid + CodeBERT)"}),
     ])
 
     rw_per_lang = []
@@ -181,7 +197,7 @@ def main():
     bars1 = axes[1].bar(r_labels, r_vals, color=["#64748B", "#7C3AED", "#0D9488", "#2563EB", "#059669"])
     for b in bars1:
         axes[1].text(b.get_x() + b.get_width() / 2, b.get_height() + 0.8, f"{b.get_height():.2f}%", ha="center", fontsize=8.5, fontweight="bold")
-    axes[1].set_ylim(40, 100)
+    axes[1].set_ylim(25, 95)
     axes[1].set_title("Unseen Real-World Contracts (n=382, 5 Languages)")
     axes[1].set_ylabel("Accuracy (%)")
     axes[1].grid(axis="y", alpha=0.3)

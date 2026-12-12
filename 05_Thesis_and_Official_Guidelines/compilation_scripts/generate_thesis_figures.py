@@ -140,11 +140,11 @@ def create_figure_1_2():
     fig.patch.set_facecolor('#FFFFFF')
 
     cards = [
-        {"lang": "SOLIDITY", "frame": "Ethereum Virtual Machine (EVM)", "tools": ["Slither", "Mythril", "Oyente"], "color": "#1A365D", "x": 3},
-        {"lang": "RUST", "frame": "Solana Sealevel Parallel Runtime", "tools": ["Soteria", "Clippy", "cargo-audit", "Solana-verify"], "color": "#2C5282", "x": 22.5},
-        {"lang": "VYPER", "frame": "Pythonic EVM Layouts", "tools": ["Slither", "Mythril", "Oyente"], "color": "#2B6CB0", "x": 42},
-        {"lang": "GO", "frame": "Hyperledger Fabric Permissioned", "tools": ["GoSec", "GoVulncheck", "StaticCheck"], "color": "#3182CE", "x": 61.5},
-        {"lang": "C++", "frame": "EOSIO WebAssembly (Wasm)", "tools": ["Cppcheck", "Infer", "Clang-Tidy"], "color": "#4299E1", "x": 81}
+        {"lang": "SOLIDITY", "frame": "Ethereum Virtual\nMachine (EVM)", "tools": ["Slither", "Mythril", "Oyente"], "color": "#1A365D", "x": 3},
+        {"lang": "RUST", "frame": "Solana Sealevel\nParallel Runtime", "tools": ["Soteria", "Clippy", "cargo-audit", "Solana-verify"], "color": "#2C5282", "x": 22.5},
+        {"lang": "VYPER", "frame": "Pythonic EVM\nLayouts", "tools": ["Slither", "Mythril", "Oyente"], "color": "#2B6CB0", "x": 42},
+        {"lang": "GO", "frame": "Hyperledger Fabric\nPermissioned", "tools": ["GoSec", "GoVulncheck", "StaticCheck"], "color": "#3182CE", "x": 61.5},
+        {"lang": "C++", "frame": "EOSIO WebAssembly\n(Wasm)", "tools": ["Cppcheck", "Infer", "Clang-Tidy"], "color": "#4299E1", "x": 81}
     ]
 
     for c in cards:
@@ -162,8 +162,8 @@ def create_figure_1_2():
         ax.text(x + w/2, 86, c["lang"], ha='center', va='center', fontsize=10, fontweight='bold', color="white")
 
         # Framework section
-        ax.text(x + 1.5, 71, "FRAMEWORK:", fontsize=6.5, fontweight='bold', color="#E53E3E")
-        ax.text(x + 1.5, 63, c["frame"], fontsize=7.5, fontweight='bold', color="#2D3748")
+        ax.text(x + w/2, 71, "FRAMEWORK:", ha='center', va='center', fontsize=6.5, fontweight='bold', color="#E53E3E")
+        ax.text(x + w/2, 62, c["frame"], ha='center', va='center', fontsize=6.8, fontweight='bold', color="#2D3748")
 
         # Line separator
         ax.plot([x + 1.5, x + w - 1.5], [54, 54], color="#E2E8F0", linewidth=1)
@@ -364,23 +364,23 @@ def create_figure_2_3():
     ax.text(49, 84, "Abstract Syntax Tree (AST)", ha='center', va='center', fontsize=8.5, fontweight='bold', color="#2B6CB0")
 
     # AST nodes
-    def draw_node(txt, x, y, bg="#FFFFFF"):
-        b = FancyBboxPatch((x-6, y-3), 12, 6, boxstyle="round,pad=0.2,rounding_size=0.8",
+    def draw_node(txt, x, y, bg="#FFFFFF", nw=11.0):
+        b = FancyBboxPatch((x - nw/2, y - 3), nw, 6, boxstyle="round,pad=0.2,rounding_size=0.8",
                            facecolor=bg, edgecolor="#3182CE", linewidth=0.8)
         ax.add_patch(b)
-        ax.text(x, y, txt, ha='center', va='center', fontsize=6.8, color="#1A202C")
+        ax.text(x, y, txt, ha='center', va='center', fontsize=6.6, color="#1A202C")
 
     draw_node("FunctionDef", 49, 70, "#BEE3F8")
-    draw_node("Guard (req)", 41, 52)
-    draw_node("BodyBlock", 57, 52)
-    draw_node("CallExpr", 51, 34)
-    draw_node("AssignOp", 63, 34)
+    draw_node("Guard (req)", 41.5, 52)
+    draw_node("BodyBlock", 56.5, 52)
+    draw_node("CallExpr", 45, 34)
+    draw_node("AssignOp", 57.5, 34, nw=10.0)
 
     # AST edges
-    ax.plot([49, 41], [67, 55], color="#3182CE", linewidth=1)
-    ax.plot([49, 57], [67, 55], color="#3182CE", linewidth=1)
-    ax.plot([57, 51], [49, 37], color="#3182CE", linewidth=1)
-    ax.plot([57, 63], [49, 37], color="#3182CE", linewidth=1)
+    ax.plot([49, 41.5], [67, 55], color="#3182CE", linewidth=1)
+    ax.plot([49, 56.5], [67, 55], color="#3182CE", linewidth=1)
+    ax.plot([56.5, 45], [49, 37], color="#3182CE", linewidth=1)
+    ax.plot([56.5, 57.5], [49, 37], color="#3182CE", linewidth=1)
 
     # Right: Control Flow Graph (CFG)
     cfg_card = FancyBboxPatch((67, 10), 30, 80, boxstyle="round,pad=0.5,rounding_size=1.5",
@@ -430,7 +430,7 @@ def create_figure_2_4():
                         facecolor="#EBF8FF", edgecolor="#3182CE", linewidth=1.2)
     ax.add_patch(m1)
     ax.text(22.5, 87, "Structural Modality (GNN)", ha='center', va='center', fontsize=9, fontweight='bold', color="#2B6CB0")
-    ax.text(22.5, 78, "• AST / CFG Graph Construction\n• GATv2 Attention & GIN Layers\n• Dual Global Pooling (Mean + Max)", fontsize=7, color="#2D3748")
+    ax.text(22.5, 76.5, "• AST / CFG Graph Construction\n• GATv2 Attention & GIN Layers\n• Dual Global Pooling (Mean + Max)", ha='center', va='center', fontsize=7, color="#2D3748")
     
     vec1 = FancyBboxPatch((9, 58), 27, 8, boxstyle="round,pad=0.3,rounding_size=1",
                           facecolor="#3182CE", edgecolor="#2B6CB0")
@@ -442,7 +442,7 @@ def create_figure_2_4():
                         facecolor="#FEFCBF", edgecolor="#D69E2E", linewidth=1.2)
     ax.add_patch(m2)
     ax.text(77.5, 87, "Semantic Modality (LLM)", ha='center', va='center', fontsize=9, fontweight='bold', color="#B7791F")
-    ax.text(77.5, 78, "• Multi-Language Source Tokens\n• LLaMA-3 (8B) Foundation Model\n• LoRA Adapters (r=16, α=32)", fontsize=7, color="#2D3748")
+    ax.text(77.5, 76.5, "• Multi-Language Source Tokens\n• CodeBERT & LoRA LLaMA-3 (8B)\n• LoRA Adapters (r=16, α=32)", ha='center', va='center', fontsize=7, color="#2D3748")
     
     vec2 = FancyBboxPatch((64, 58), 27, 8, boxstyle="round,pad=0.3,rounding_size=1",
                           facecolor="#D69E2E", edgecolor="#B7791F")
@@ -468,8 +468,8 @@ def create_figure_2_4():
                            facecolor="#F0FFF4", edgecolor="#38A169", linewidth=1.5)
     ax.add_patch(c_box)
     ax.text(50, 19, "Global Multilayer Perceptron (MLP) Classifier Head", ha='center', va='center', fontsize=9.5, fontweight='bold', color="#22543D")
-    ax.text(50, 14, "Linear(800→256) → BatchNorm1d → ReLU → Dropout(0.3) → Linear(256→64) → Linear(64→Classes)", fontsize=7, color="#2D3748")
-    ax.text(50, 9.5, "Outputs: Calibrated Verdict (P(Vulnerable)) + Multiclass 25-Taxonomy Classification", fontsize=7.2, fontweight='bold', color="#22543D")
+    ax.text(50, 13.8, "Linear(800→128) → ReLU → Linear(128→64) → Linear(64→Classes)", ha='center', va='center', fontsize=7.2, color="#2D3748")
+    ax.text(50, 9.2, "Outputs: Calibrated Verdict (P(Vulnerable)) + 25-Class Vulnerability Taxonomy", ha='center', va='center', fontsize=7.2, fontweight='bold', color="#22543D")
 
     plt.tight_layout()
     plt.savefig(os.path.join(out_dir, "figure_2_4_late_fusion_workflow.png"), dpi=300)
@@ -602,26 +602,82 @@ def create_figure_3_3():
 
 
 # -------------------------------------------------------------
-# FIGURE 4.13: Cross-Ecosystem Localized AST/CFG Visual Montage
+# FIGURE 4.13 (Figure 4.11): Real Cross-Ecosystem Localized AST/CFG Graphs
 # -------------------------------------------------------------
 def create_figure_4_13():
-    fig, axes = plt.subplots(2, 2, figsize=(11, 8.2), dpi=240, facecolor="white")
+    import logging
+    import sys
+    import networkx as nx
+    from matplotlib.lines import Line2D
+
+    logging.disable(logging.WARNING)
+    m1_dir = REPO_ROOT / "02_Member_01_Structural_GNN"
+    if str(m1_dir) not in sys.path:
+        sys.path.insert(0, str(m1_dir))
+    import app_member01_ui as ui
+
     panels = [
-        ("vyper_audited_graph.png", "(a) Vyper: Vulnerable Bank (Block B2 Red Node)"),
-        ("rust_audited_graph.png", "(b) Rust (Solana): Arithmetic Overflow (Block B1 Red Node)"),
-        ("go_audited_graph.png", "(c) Go (Fabric): Unchecked State Read (Block B2 Red Node)"),
-        ("cpp_audited_graph.png", "(d) C++ (EOSIO): Missing Auth & Overflow (Red Nodes)"),
+        ("vyper_vulnerable_bank.vy", "(a) Vyper: Vulnerable Bank (Localized Red Nodes)"),
+        ("rust_vulnerable_overflow.rs", "(b) Rust (Solana): Overflow (Localized Red Nodes)"),
+        ("go_vulnerable_state.go", "(c) Go (Fabric): Unchecked State (Localized Red Nodes)"),
+        ("cpp_vulnerable_memory.cpp", "(d) C++ (EOSIO): Memory/Auth (Localized Red Nodes)"),
     ]
-    base_dir = REPO_ROOT / "02_Member_01_Structural_GNN" / "output_figures" / "audited_graphs"
+    sample_dir = m1_dir / "sample_contracts"
+    fig, axes = plt.subplots(2, 2, figsize=(11.8, 8.8), dpi=240, facecolor="white")
+
     for ax, (fname, title) in zip(axes.flat, panels):
-        img_p = base_dir / fname
-        if img_p.exists():
-            ax.imshow(mpimg.imread(str(img_p)))
-        ax.set_title(title, fontsize=9.5, fontweight="bold", color="#1A365D", pad=6)
+        fpath = sample_dir / fname
+        code_txt = fpath.read_text(encoding="utf-8", errors="ignore")
+        res = ui.analyze_contract_pipeline(code_txt, fname)
+        block_records = res["block_records"]
+        edge_index = res["graph"].edge_index.numpy()
+
+        G = nx.DiGraph()
+        for b in block_records:
+            G.add_node(b["block_id"], status=b["status"], label=b["short_label"])
+        for u, v in zip(edge_index[0], edge_index[1]):
+            if u != v:
+                is_v = block_records[u]["status"] == "VULNERABLE" or block_records[v]["status"] == "VULNERABLE"
+                G.add_edge(u, v, is_vuln=is_v)
+
+        pos = nx.spring_layout(G, seed=42, k=1.45) if len(block_records) > 1 else {0: (0.0, 0.0)}
+        node_colors = [
+            "#8B5CF6" if b["status"] == "HUB" else ("#EF4444" if b["status"] == "VULNERABLE" else "#10B981")
+            for b in block_records
+        ]
+        edge_colors = ["#DC2626" if G[u][v].get("is_vuln", False) else "#94A3B8" for u, v in G.edges()]
+
+        nx.draw_networkx_nodes(G, pos, node_color=node_colors, node_size=1450, edgecolors="#0F172A", linewidths=1.8, ax=ax)
+        nx.draw_networkx_edges(G, pos, edge_color=edge_colors, width=2.0, arrowsize=16, connectionstyle="arc3,rad=0.14", min_source_margin=20, min_target_margin=20, ax=ax)
+
+        labels = {}
+        for i, b in enumerate(block_records):
+            if b["status"] == "HUB":
+                labels[i] = "HUB"
+            else:
+                sname = b["short_label"][:10]
+                st_flag = "VULN" if b["status"] == "VULNERABLE" else "SAFE"
+                labels[i] = f"B{i}: {sname}\n[{st_flag}]"
+        nx.draw_networkx_labels(G, pos, labels=labels, font_size=7.0, font_weight="bold", font_color="white", ax=ax)
+
+        xs = [p[0] for p in pos.values()]
+        ys = [p[1] for p in pos.values()]
+        xr = max(max(xs) - min(xs), 0.6)
+        yr = max(max(ys) - min(ys), 0.6)
+        ax.set_xlim(min(xs) - 0.35 * xr, max(xs) + 0.35 * xr)
+        ax.set_ylim(min(ys) - 0.35 * yr, max(ys) + 0.35 * yr)
+
+        handles = [
+            Line2D([0], [0], marker="o", color="w", markerfacecolor="#8B5CF6", markersize=8, label="Hub Node"),
+            Line2D([0], [0], marker="o", color="w", markerfacecolor="#10B981", markersize=8, label="Safe Block"),
+            Line2D([0], [0], marker="o", color="w", markerfacecolor="#EF4444", markersize=8, label="Vulnerable Block"),
+        ]
+        ax.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, -0.10), ncol=3, frameon=True, fontsize=7.5)
+        ax.set_title(f"{title} | Score: {res['risk_score']:.1f}%", fontsize=9.2, fontweight="bold", color="#1A365D", pad=8)
         ax.axis("off")
 
-    plt.tight_layout()
-    plt.savefig(os.path.join(out_dir, "figure_4_13_cross_lang_localized_graphs.png"), dpi=240)
+    plt.tight_layout(h_pad=2.2)
+    plt.savefig(os.path.join(out_dir, "figure_4_13_cross_lang_localized_graphs.png"), dpi=240, bbox_inches="tight")
     plt.close()
     print("[+] Saved: figure_4_13_cross_lang_localized_graphs.png")
 
